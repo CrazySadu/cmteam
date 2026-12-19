@@ -14,7 +14,8 @@
   const attrState = new WeakMap();
   let currentLanguage = 'en';
   let generation = 0;
-  let queue = Promise.resolve();
+  const inFlight = new Map();
+  const MAX_PARALLEL_REQUESTS = 5;
   let observer = null;
   let originalDocumentTitle = document.title;
   let renderedDocumentTitle = document.title;
@@ -78,9 +79,32 @@
   }
 
   function enqueueTranslation(source, target, token) {
-    const task = queue.then(() => requestTranslation(source, target, token));
-    queue = task.catch(() => null);
+    if (token !== generation) return Promise.resolve(null);
+    const cached = cacheRead(source, target);
+    if (cached) return Promise.resolve(cached);
+
+    // Reuse the same request for repeated phrases and allow several different
+    // phrases to translate at once instead of waiting in a one-by-one queue.
+    const key = target + ':' + hash(source);
+    if (inFlight.has(key)) return inFlight.get(key);
+
+    const task = requestTranslation(source, target, token)
+      .finally(() => inFlight.delete(key));
+    inFlight.set(key, task);
     return task;
+  }
+
+  async function runInParallel(items, worker, token) {
+    let next = 0;
+    const count = Math.min(MAX_PARALLEL_REQUESTS, items.length);
+    const runners = Array.from({ length: count }, async () => {
+      while (token === generation) {
+        const index = next++;
+        if (index >= items.length) return;
+        await worker(items[index]);
+      }
+    });
+    await Promise.all(runners);
   }
 
   function shouldSkipText(node) {
@@ -155,20 +179,22 @@
   async function translateRoot(root, token) {
     if (!root || token !== generation) return;
     const nodes = root.nodeType === Node.TEXT_NODE ? [root] : collectText(root);
-    for (const node of nodes) {
-      if (token !== generation) return;
-      await translateTextNode(node, token);
-    }
+    // Translate text nodes concurrently (with a small request limit). The old
+    // implementation awaited every node sequentially, making a whole page slow.
+    await runInParallel(nodes, node => translateTextNode(node, token), token);
+    if (token !== generation) return;
+
     const elements = [];
     if (root.nodeType === Node.ELEMENT_NODE) elements.push(root);
     if (root.querySelectorAll) elements.push(...root.querySelectorAll('[title],[placeholder],[aria-label],[alt]'));
-    for (const element of elements) {
-      if (token !== generation) return;
-      if (element.closest && element.closest('#cmLanguagePicker,[data-no-translate]')) continue;
+    const jobs = [];
+    elements.forEach(element => {
+      if (element.closest && element.closest('#cmLanguagePicker,[data-no-translate]')) return;
       for (const attribute of ['title', 'placeholder', 'aria-label', 'alt']) {
-        if (element.hasAttribute(attribute)) await translateAttribute(element, attribute, token);
+        if (element.hasAttribute(attribute)) jobs.push(() => translateAttribute(element, attribute, token));
       }
-    }
+    });
+    await runInParallel(jobs, job => job(), token);
   }
 
   function setCurrentLabel() {
@@ -205,8 +231,12 @@
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
     setCurrentLabel();
     if (observer) observer.disconnect();
-    await translateDocumentTitle(token);
-    await translateRoot(document.body, token);
+    // Start title and page translation together so the title request does not
+    // hold up the visible page content.
+    await Promise.all([
+      translateDocumentTitle(token),
+      translateRoot(document.body, token)
+    ]);
     if (token !== generation) return;
     if (observer) observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label', 'alt'] });
   }
