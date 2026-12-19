@@ -4,7 +4,6 @@
   const LANGUAGES = {
     en: { label: 'English', api: 'en', dir: 'ltr' },
     ar: { label: 'العربية', api: 'ar', dir: 'rtl' },
-    pt: { label: 'Português', api: 'pt', dir: 'ltr' },
     es: { label: 'Español', api: 'es', dir: 'ltr' },
   };
 
@@ -34,6 +33,7 @@
   let originalDocumentTitle = document.title;
   let renderedDocumentTitle = document.title;
   let isApplyingLanguage = false;
+  let activeController = null;
 
   function hash(value) {
     let h = 2166136261;
@@ -46,6 +46,15 @@
 
   function cacheKey(source, target) {
     return CACHE_PREFIX + target + ':' + hash(source);
+  }
+
+  function sanitizeTranslatedText(text) {
+    if (typeof text !== 'string') return '';
+    let cleaned = text.replace(/<\/?g\b[^>]*>/gi, '');
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = cleaned;
+    cleaned = textarea.value;
+    return cleaned.replace(/<\/?g\b[^>]*>/gi, '');
   }
 
   function cacheRead(source, target) {
@@ -87,17 +96,6 @@
     } catch (_) {}
   }
 
-  function sanitizeTranslatedText(text) {
-    if (typeof text !== 'string') return '';
-    // Remove accidental translator markup artifacts like <g id="123">...</g>
-    let cleaned = text.replace(/<\/?g\b[^>]*>/gi, '');
-    // Decode basic HTML entities if API returns them
-    const textarea = document.createElement('textarea');
-    textarea.innerHTML = cleaned;
-    cleaned = textarea.value;
-    return cleaned.replace(/<\/?g\b[^>]*>/gi, '');
-  }
-
   function splitText(text, maxBytes) {
     const encoder = new TextEncoder();
     const parts = [];
@@ -123,10 +121,13 @@
 
   async function fetchWithTimeout(url, timeoutMs, token) {
     const controller = new AbortController();
+    activeController = controller;
     const timer = setTimeout(() => controller.abort(), timeoutMs);
-    const abortCheck = setInterval(() => {
+
+    const onGenChange = () => {
       if (token !== generation) controller.abort();
-    }, 150);
+    };
+    const poll = setInterval(onGenChange, 120);
 
     try {
       return await fetch(url, {
@@ -137,7 +138,8 @@
       });
     } finally {
       clearTimeout(timer);
-      clearInterval(abortCheck);
+      clearInterval(poll);
+      if (activeController === controller) activeController = null;
     }
   }
 
@@ -191,8 +193,8 @@
   function drainQueue() {
     while (activeRequests < MAX_CONCURRENT && pendingQueue.length > 0) {
       const job = pendingQueue.shift();
-      if (job.token !== generation) {
-        job.resolve(null);
+      if (!job || job.token !== generation) {
+        if (job) job.resolve(null);
         continue;
       }
       activeRequests++;
@@ -449,10 +451,12 @@
     const token = generation;
     isApplyingLanguage = true;
 
-    // Clear stale queued jobs from previous language switch
+    if (activeController) {
+      try { activeController.abort(); } catch (_) {}
+    }
     while (pendingQueue.length > 0) {
       const stale = pendingQueue.shift();
-      stale.resolve(null);
+      if (stale) stale.resolve(null);
     }
 
     const cfg = LANGUAGES[currentLanguage];
