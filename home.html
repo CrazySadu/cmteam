@@ -309,6 +309,53 @@
       box-shadow: 0 0 30px rgba(34, 211, 238, 0.24);
     }
 
+    /* Touch / click feedback for every app in Available Apps */
+    .app-card {
+      -webkit-tap-highlight-color: transparent;
+      transform-origin: center;
+      will-change: transform, box-shadow;
+      position: relative;
+      overflow: hidden;
+    }
+    .app-card:active {
+      transform: translateY(-2px) scale(.975);
+      border-color: var(--cyan);
+      background: linear-gradient(145deg, rgba(8, 48, 88, .98), rgba(3, 20, 43, .98));
+      box-shadow:
+        0 0 0 2px rgba(34, 211, 238, .16),
+        0 0 22px rgba(34, 211, 238, .48),
+        0 14px 34px rgba(0, 110, 255, .22),
+        inset 0 1px 0 rgba(255, 255, 255, .12);
+      transition-duration: .09s;
+    }
+    .app-card:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 4px;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, .14), 0 0 28px rgba(34, 211, 238, .35);
+    }
+    .app-card:active .app-icon {
+      transform: scale(1.08) rotate(-3deg);
+      border-color: rgba(103, 232, 249, .8);
+      box-shadow: 0 0 24px rgba(34, 211, 238, .55);
+    }
+    .app-icon {
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+    @media (hover: none) {
+      .app-card:hover {
+        transform: none;
+      }
+      .app-card:active {
+        transform: translateY(-2px) scale(.975);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .app-card, .app-icon {
+        transition: none !important;
+      }
+    }
+
     .app-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .app-left { display: flex; align-items: center; gap: 10px; }
     .app-icon { width: 46px; height: 46px; object-fit: contain; padding: 7px; border-radius: 14px;
