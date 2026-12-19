@@ -14,8 +14,7 @@
   const attrState = new WeakMap();
   let currentLanguage = 'en';
   let generation = 0;
-  const inFlight = new Map();
-  const MAX_PARALLEL_REQUESTS = 2;
+  let queue = Promise.resolve();
   let observer = null;
   let originalDocumentTitle = document.title;
   let renderedDocumentTitle = document.title;
@@ -79,32 +78,9 @@
   }
 
   function enqueueTranslation(source, target, token) {
-    if (token !== generation) return Promise.resolve(null);
-    const cached = cacheRead(source, target);
-    if (cached) return Promise.resolve(cached);
-
-    // Reuse the same request for repeated phrases and allow several different
-    // phrases to translate at once instead of waiting in a one-by-one queue.
-    const key = target + ':' + hash(source);
-    if (inFlight.has(key)) return inFlight.get(key);
-
-    const task = requestTranslation(source, target, token)
-      .finally(() => inFlight.delete(key));
-    inFlight.set(key, task);
+    const task = queue.then(() => requestTranslation(source, target, token));
+    queue = task.catch(() => null);
     return task;
-  }
-
-  async function runInParallel(items, worker, token) {
-    let next = 0;
-    const count = Math.min(MAX_PARALLEL_REQUESTS, items.length);
-    const runners = Array.from({ length: count }, async () => {
-      while (token === generation) {
-        const index = next++;
-        if (index >= items.length) return;
-        await worker(items[index]);
-      }
-    });
-    await Promise.all(runners);
   }
 
   function shouldSkipText(node) {
@@ -117,9 +93,8 @@
     if (!node || shouldSkipText(node)) return;
     let state = textState.get(node);
     const visibleNow = node.nodeValue;
-    const isNewNode = !state;
     if (!state) {
-      state = { source: visibleNow, rendered: visibleNow, language: null };
+      state = { source: visibleNow, rendered: visibleNow };
       textState.set(node, state);
     } else if (visibleNow !== state.rendered) {
       // Page script changed this node: treat the new text as the source, not the old translation.
@@ -127,13 +102,9 @@
       state.rendered = visibleNow;
     }
     const source = state.source;
-    // A translated node often triggers MutationObserver itself. Ignore that
-    // notification instead of scheduling another translation request.
-    if (!isNewNode && visibleNow === state.rendered && state.language === currentLanguage) return;
     if (!source || !source.trim() || currentLanguage === 'en') {
       if (node.nodeValue !== source) node.nodeValue = source;
       state.rendered = source;
-      state.language = currentLanguage;
       return;
     }
     const tokenAtStart = token;
@@ -144,7 +115,6 @@
       if (node.nodeValue !== state.rendered && node.nodeValue !== source) return;
       node.nodeValue = translated;
       state.rendered = translated;
-      state.language = currentLanguage;
     } catch (error) {
       // Keep the original text if the free service is offline or its quota is exhausted.
       console.warn('[CM Language] Could not translate text:', error.message);
@@ -157,13 +127,11 @@
     const now = element.getAttribute(attribute);
     if (now == null) return;
     let item = state[attribute];
-    if (!item) item = state[attribute] = { source: now, rendered: now, language: null };
+    if (!item) item = state[attribute] = { source: now, rendered: now };
     else if (now !== item.rendered) { item.source = now; item.rendered = now; }
-    else if (item.language === currentLanguage) return; // Ignore our own translated-attribute mutation.
     if (currentLanguage === 'en' || !item.source.trim()) {
       if (now !== item.source) element.setAttribute(attribute, item.source);
       item.rendered = item.source;
-      item.language = currentLanguage;
       return;
     }
     try {
@@ -172,7 +140,6 @@
       if (element.getAttribute(attribute) !== item.rendered && element.getAttribute(attribute) !== item.source) return;
       element.setAttribute(attribute, translated);
       item.rendered = translated;
-      item.language = currentLanguage;
     } catch (error) {
       console.warn('[CM Language] Could not translate ' + attribute + ':', error.message);
     }
@@ -188,22 +155,20 @@
   async function translateRoot(root, token) {
     if (!root || token !== generation) return;
     const nodes = root.nodeType === Node.TEXT_NODE ? [root] : collectText(root);
-    // Translate text nodes concurrently (with a small request limit). The old
-    // implementation awaited every node sequentially, making a whole page slow.
-    await runInParallel(nodes, node => translateTextNode(node, token), token);
-    if (token !== generation) return;
-
+    for (const node of nodes) {
+      if (token !== generation) return;
+      await translateTextNode(node, token);
+    }
     const elements = [];
     if (root.nodeType === Node.ELEMENT_NODE) elements.push(root);
     if (root.querySelectorAll) elements.push(...root.querySelectorAll('[title],[placeholder],[aria-label],[alt]'));
-    const jobs = [];
-    elements.forEach(element => {
-      if (element.closest && element.closest('#cmLanguagePicker,[data-no-translate]')) return;
+    for (const element of elements) {
+      if (token !== generation) return;
+      if (element.closest && element.closest('#cmLanguagePicker,[data-no-translate]')) continue;
       for (const attribute of ['title', 'placeholder', 'aria-label', 'alt']) {
-        if (element.hasAttribute(attribute)) jobs.push(() => translateAttribute(element, attribute, token));
+        if (element.hasAttribute(attribute)) await translateAttribute(element, attribute, token);
       }
-    });
-    await runInParallel(jobs, job => job(), token);
+    }
   }
 
   function setCurrentLabel() {
@@ -240,12 +205,8 @@
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
     setCurrentLabel();
     if (observer) observer.disconnect();
-    // Start title and page translation together so the title request does not
-    // hold up the visible page content.
-    await Promise.all([
-      translateDocumentTitle(token),
-      translateRoot(document.body, token)
-    ]);
+    await translateDocumentTitle(token);
+    await translateRoot(document.body, token);
     if (token !== generation) return;
     if (observer) observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label', 'alt'] });
   }
@@ -288,49 +249,20 @@
       });
     }
 
-    let mutationTimer = null;
-    const pendingRoots = new Set();
-    const pendingAttributes = new Set();
-
     observer = new MutationObserver(records => {
       const token = generation;
       records.forEach(record => {
         if (record.type === 'characterData') {
-          pendingRoots.add(record.target);
+          translateTextNode(record.target, token);
         } else if (record.type === 'attributes') {
           const element = record.target;
-          if (['title', 'placeholder', 'aria-label', 'alt'].includes(record.attributeName)) {
-            pendingAttributes.add({ element, attribute: record.attributeName });
-          }
+          if (['title', 'placeholder', 'aria-label', 'alt'].includes(record.attributeName)) translateAttribute(element, record.attributeName, token);
         } else {
           record.addedNodes.forEach(node => {
-            if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) pendingRoots.add(node);
+            if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) translateRoot(node, token);
           });
         }
       });
-
-      // Page scripts often update several nodes in one render. Debounce those
-      // updates so we translate once per render instead of flooding the API.
-      if (mutationTimer !== null) clearTimeout(mutationTimer);
-      mutationTimer = setTimeout(() => {
-        mutationTimer = null;
-        if (token !== generation) {
-          pendingRoots.clear();
-          pendingAttributes.clear();
-          return;
-        }
-        const roots = Array.from(pendingRoots);
-        const attributes = Array.from(pendingAttributes);
-        pendingRoots.clear();
-        pendingAttributes.clear();
-
-        roots.forEach(node => {
-          if (node.isConnected) translateRoot(node, token);
-        });
-        attributes.forEach(item => {
-          if (item.element.isConnected) translateAttribute(item.element, item.attribute, token);
-        });
-      }, 120);
     });
     observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label', 'alt'] });
     applyLanguage(currentLanguage);
