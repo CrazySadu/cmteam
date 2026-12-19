@@ -271,8 +271,22 @@
     .hero p { color: var(--muted); max-width: 660px; margin: 0 auto; }
 
     /* Apps Grid */
-    .section { max-width: 1160px; margin: 34px auto 80px; padding: 0 24px; }
+    .section { max-width: 1160px; margin: 28px auto 48px; padding: 0 24px; }
     .section-head { margin-bottom: 22px; }
+
+    .ad-box {
+      max-width: 1160px;
+      margin: 22px auto;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(9, 25, 52, 0.65);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: auto;
+      min-height: 76px;
+    }
 
     .apps-grid {
       display: grid;
@@ -392,6 +406,11 @@
   <div class="wallpaper-bg" aria-hidden="true"></div>
   <div class="wallpaper-overlay" aria-hidden="true"></div>
 
+  <!-- Adsterra Script 1 -->
+  <script data-cfasync="false" src="https://accountut.com/1/014fd288428eda77c96031aaf5cddfe3"></script>
+  <!-- Adsterra Script 4 -->
+  <script data-cfasync="false" src="https://bellnewyork.org/14/e9f1b004910b165972b400b61d12f3d6"></script>
+
   <!-- 1) Welcome CM Team Gate -->
   <div id="welcomeModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card welcome-card">
@@ -470,6 +489,12 @@
     <p>Select any CM Team build to view its latest changelog and start your download.</p>
   </section>
 
+  <!-- Adsterra Native Banner Slot (Script 3) -->
+  <div class="ad-box">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bellnewyork.org/21/db70908858efa3a57d431f8428beee50"></script>
+    <div id="container-db70908858efa3a57d431f8428beee50"></div>
+  </div>
+
   <!-- Apps Catalog -->
   <section class="section">
     <div class="section-head">
@@ -479,64 +504,85 @@
     <div class="apps-grid" id="appsGrid"></div>
   </section>
 
+  <!-- Adsterra 468x60 Banner Slot (Script 5) -->
+  <div class="ad-box">
+    <script>
+      atOptions = {
+        'key' : '838dc5eea6a12fbc3d8548ce1d9a5aee',
+        'format' : 'iframe',
+        'height' : 60,
+        'width' : 468,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bellnewyork.org/22/838dc5eea6a12fbc3d8548ce1d9a5aee"></script>
+  </div>
+
   <footer>
     <p>© 2026 CM Team. All rights reserved.</p>
   </footer>
 
   <script>
-    const SHARED_DOWNLOAD_URL = "https://t.me/cmteam_official";
+    const DOWNLOAD_LINKS = {
+      cmYoutube: "https://zdrive.to/ZvqzlPv6zaD2",
+      vsWhatsApp: "https://zdrive.to/Pbe3PX223lX6",
+      vsWhatsAppExtreme: "https://zdrive.to/0KezkOMpzD1X",
+      vsTelegram: "https://zdrive.to/LJlGnLvb315w",
+      cmTelegram: "https://zdrive.to/l76mZBBnmanY"
+    };
+
     const TOTAL_SECONDS = 5;
     const RING_CIRCUMFERENCE = 2 * Math.PI * 70;
 
     const APPS = [
       {
         id: "cm-youtube",
-        name: "CM YouTube",
-        category: "Media Mod",
+        name: "CMYouTube",
+        category: "YouTube Mod",
         version: "v20.12.1",
-        size: "84 MB",
+        size: "138 MB",
         summary: "Ad-free playback, background mode, and custom UI controls.",
-        downloadUrl: SHARED_DOWNLOAD_URL,
+        downloadUrl: DOWNLOAD_LINKS.cmYoutube,
         changelog: ["Sponsor segment auto-skip toggle", "Fixed PiP frame drop on Android 14+", "Updated MicroG handshake stability"]
       },
       {
         id: "vs-whatsapp",
-        name: "VS WhatsApp",
-        category: "Messenger Mod",
-        version: "v2.26.40",
-        size: "76 MB",
+        name: "VSWhatsApp",
+        category: "WhatsApp Mod",
+        version: "V1.20",
+        size: "128 MB",
         summary: "Privacy controls, media tweaks, and clean theme engine.",
-        downloadUrl: SHARED_DOWNLOAD_URL,
+        downloadUrl: DOWNLOAD_LINKS.vsWhatsApp,
         changelog: ["Improved anti-revoke message sync", "Custom chat bubble spacing options", "Patched voice note duration display"]
       },
       {
         id: "vs-whatsapp-extreme",
-        name: "VS WhatsApp Extreme",
-        category: "Power Mod",
-        version: "v2.26.40-EX",
-        size: "81 MB",
+        name: "VSWhatsApp Extreme",
+        category: "WhatsApp Mod",
+        version: "V1.20",
+        size: "166 MB",
         summary: "Extended customization pack with experimental privacy tools.",
-        downloadUrl: SHARED_DOWNLOAD_URL,
+        downloadUrl: DOWNLOAD_LINKS.vsWhatsAppExtreme,
         changelog: ["Extra freeze-last-seen profiles", "Dual-account backup quick action", "Lower RAM usage in large groups"]
       },
       {
         id: "vs-telegram",
-        name: "VS Telegram",
-        category: "Messenger Mod",
-        version: "v11.4.0",
-        size: "68 MB",
+        name: "VSTelegram",
+        category: "Telegram Mod",
+        version: "v1.10",
+        size: "76 MB",
         summary: "Fast client build with extra UI presets and export options.",
-        downloadUrl: SHARED_DOWNLOAD_URL,
+        downloadUrl: DOWNLOAD_LINKS.vsTelegram,
         changelog: ["Folder quick-switch gesture", "Improved sticker cache cleanup", "Fixed RTL header alignment"]
       },
       {
         id: "cm-telegram",
-        name: "CM Telegram",
-        category: "Messenger Mod",
-        version: "v11.4.2",
-        size: "70 MB",
+        name: "CMTelegram",
+        category: "Telegram Mod",
+        version: "V3.00",
+        size: "73 MB",
         summary: "CM Team signature build focused on speed and clean defaults.",
-        downloadUrl: SHARED_DOWNLOAD_URL,
+        downloadUrl: DOWNLOAD_LINKS.cmTelegram,
         changelog: ["Instant media compression presets", "Refined OLED dark contrast", "Updated network retry backoff"]
       }
     ];
@@ -565,13 +611,13 @@
     function enterSite() { document.getElementById("welcomeModal").classList.add("hidden"); }
     function showWelcomeModal() { document.getElementById("welcomeModal").classList.remove("hidden"); }
 
-    let activeUrl = SHARED_DOWNLOAD_URL;
+    let activeUrl = DOWNLOAD_LINKS.cmYoutube;
     let ringTimer = null;
 
     function openAppDetail(id) {
       const app = APPS.find(a => a.id === id);
       if (!app) return;
-      activeUrl = app.downloadUrl || SHARED_DOWNLOAD_URL;
+      activeUrl = app.downloadUrl || DOWNLOAD_LINKS.cmYoutube;
       document.getElementById("detailTitle").textContent = app.name;
       document.getElementById("detailMeta").innerHTML = `
         <span class="meta-badge">${app.category}</span>
