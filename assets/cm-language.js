@@ -3,9 +3,6 @@
 
   const LANGUAGES = {
     en: { label: 'English', api: 'en' },
-    ar: { label: 'العربية', api: 'ar' },
-    pt: { label: 'Português', api: 'pt' },
-    es: { label: 'Español', api: 'es' }
   };
   const STORAGE_KEY = 'cmteam_site_language';
   const CACHE_PREFIX = 'cmteam_live_translation_v1:';
