@@ -417,42 +417,18 @@ body { background-color:#020817; }
 .app-card { border:1px solid rgba(56,189,248,.28); background:linear-gradient(145deg,rgba(5,25,54,.94),rgba(2,12,29,.96)); box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.05); }
 .app-card:hover { transform:translateY(-3px); border-color:rgba(34,211,238,.65); box-shadow:0 14px 34px rgba(0,110,255,.16); }
 .chip-btn, .back-btn { border-radius:999px; }
-
-    /* CM Team language selector — isolated styles */
-    .cm-language-picker { position:relative; flex:0 0 auto; margin-left:auto; }
-    .cm-language-trigger {
-      display:inline-flex; align-items:center; justify-content:center; gap:7px;
-      min-height:42px; padding:8px 12px; border-radius:999px;
-      color:var(--text); background:rgba(14,38,74,.82);
-      border:1px solid var(--border); font:600 .86rem 'Inter',sans-serif;
-      cursor:pointer; white-space:nowrap;
-    }
-    .cm-language-trigger:hover { border-color:var(--cyan); box-shadow:0 0 16px rgba(34,211,238,.22); }
-    .cm-language-globe { font-size:1.12rem; color:var(--cyan); line-height:1; }
-    .cm-language-menu {
-      position:absolute; top:calc(100% + 9px); right:0; z-index:1000;
-      min-width:174px; padding:7px; border-radius:15px;
-      background:rgba(5,17,38,.98); border:1px solid rgba(56,189,248,.35);
-      box-shadow:0 16px 38px rgba(0,0,0,.42); backdrop-filter:blur(16px);
-    }
-    .cm-language-menu[hidden] { display:none; }
-    .cm-language-menu button {
-      display:block; width:100%; padding:10px 11px; text-align:left;
-      border:0; border-radius:9px; color:var(--text); background:transparent;
-      font:600 .88rem 'Inter',sans-serif; cursor:pointer;
-    }
-    .cm-language-menu button:hover,.cm-language-menu button[aria-pressed="true"] {
-      background:rgba(34,211,238,.13); color:var(--cyan);
-    }
-    html[dir="rtl"] .cm-language-menu { right:auto; left:0; }
-    html[dir="rtl"] .cm-language-menu button { text-align:right; }
-    html[dir="rtl"] .cm-language-picker { margin-left:0; margin-right:auto; }
-    html[dir="rtl"] .nav-wrap { direction:rtl; }
-    @media(max-width:390px) {
-      .nav-wrap { padding-left:13px; padding-right:13px; gap:7px; }
-      .cm-language-trigger { padding:7px 9px; font-size:.78rem; gap:5px; }
-      .cmteam-text { font-size:1.05rem; }
-    }
+  
+    /* CM Team language selector */
+    .cm-language-picker{position:relative;flex:0 0 auto;margin-left:auto;margin-right:10px;z-index:80}
+    .cm-language-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 12px;border:1px solid rgba(56,189,248,.35);border-radius:999px;background:rgba(8,29,58,.88);color:#eaf7ff;font:700 .9rem Inter,sans-serif;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.18)}
+    .cm-language-trigger:hover,.cm-language-trigger:focus-visible{border-color:var(--cyan);outline:none;box-shadow:0 0 0 3px rgba(34,211,238,.14)}
+    .cm-language-trigger .globe{font-size:1.1rem;color:var(--cyan)}
+    .cm-language-menu{position:absolute;right:0;top:calc(100% + 9px);width:174px;padding:6px;border:1px solid rgba(56,189,248,.3);border-radius:15px;background:rgba(3,14,34,.98);box-shadow:0 16px 40px rgba(0,0,0,.42)}
+    .cm-language-menu[hidden]{display:none}
+    .cm-language-menu button{display:block;width:100%;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:#eaf7ff;text-align:left;font:600 .9rem Inter,sans-serif;cursor:pointer}
+    .cm-language-menu button:hover,.cm-language-menu button[aria-pressed="true"]{background:rgba(14,165,233,.2);color:#67e8f9}
+    @media(max-width:520px){.nav-wrap{gap:7px;padding-left:13px;padding-right:13px}.cm-language-picker{margin-left:auto;margin-right:0}.cm-language-trigger{min-height:39px;padding:7px 9px;font-size:.78rem;gap:5px}.chip-btn{padding-left:13px!important;padding-right:13px!important}}
+    html[dir="rtl"]{direction:rtl} html[dir="rtl"] body{text-align:inherit} html[dir="rtl"] .cm-language-picker{margin-left:0;margin-right:auto} html[dir="rtl"] .cm-language-menu{right:auto;left:0} html[dir="rtl"] .cm-language-menu button{text-align:right} html[dir="rtl"] .nav-wrap{direction:rtl}
 
   </style>
 </head>
@@ -472,6 +448,17 @@ body { background-color:#020817; }
         <div class="cm-avatar nav-logo" aria-hidden="true"></div>
         <span class="cmteam-text">CM Team</span>
       </a>
+      <div class="cm-language-picker" id="cmLanguagePicker">
+        <button class="cm-language-trigger" id="cmLanguageTrigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Choose language">
+          <span class="globe" aria-hidden="true">◎</span><span id="cmLanguageCurrent">English</span><span aria-hidden="true">▾</span>
+        </button>
+        <div class="cm-language-menu" id="cmLanguageMenu" hidden>
+          <button type="button" data-language="en">English</button>
+          <button type="button" data-language="ar">العربية</button>
+          <button type="button" data-language="pt">Português</button>
+          <button type="button" data-language="es">Español</button>
+        </div>
+      </div>
       <a class="chip-btn" href="index.html" style="text-decoration:none;">Welcome</a>
     </div>
   </header>
