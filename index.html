@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CM Team — Mod Apps Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0e1525;
+      --card: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Cairo', sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 0%, rgba(129, 140, 248, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    html[dir="rtl"] body { font-family: 'Cairo', 'Inter', sans-serif; }
+
+    /* Hide Google top banner if injected */
+    .goog-te-banner-frame, .skiptranslate { display: none !important; }
+    body { top: 0 !important; }
+
+    /* Language Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 14, 0.86);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .modal-backdrop.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 26px;
+      max-width: 560px;
+      width: 100%;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .lang-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 15px 16px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    .lang-btn:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      transform: translateY(-2px);
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.4px;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 16px var(--accent);
+    }
+
+    .chip-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+    .chip-btn:hover { border-color: var(--accent); }
+
+    /* Hero */
+    .hero {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 72px 24px 36px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      font-weight: 800;
+      line-height: 1.12;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 24px;
+      font-size: 1.05rem;
+    }
+
+    .status-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    /* Apps Grid */
+    .section {
+      max-width: 1160px;
+      margin: 36px auto 80px;
+      padding: 0 24px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .app-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .app-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .app-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(129, 140, 248, 0.16);
+      color: #c7d2fe;
+    }
+
+    .ver {
+      font-size: 0.8rem;
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .app-card h3 { font-size: 1.25rem; margin-top: 10px; }
+    .app-card p { color: var(--muted); font-size: 0.93rem; margin-top: 6px; }
+
+    .app-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Detail Modal */
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+
+    .meta-badge {
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .changelog-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin: 12px 0 24px;
+    }
+
+    .changelog-list li {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-download {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #060a14;
+      font-weight: 800;
+      padding: 13px 18px;
+      border-radius: 12px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 26px 20px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 520px) {
+      .lang-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1) First-Load Language Selector Modal -->
+  <div id="langModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 style="font-size:1.5rem;">CM Team — Select Language</h2>
+      <p style="color:var(--muted); margin-top:6px;">Online translation will apply your selected language across the site.</p>
+      <div class="lang-grid">
+        <button class="lang-btn" onclick="selectLanguage('en')">🇺🇸 English</button>
+        <button class="lang-btn" onclick="selectLanguage('ar')">🇸🇦 العربية (RTL)</button>
+        <button class="lang-btn" onclick="selectLanguage('pt')">🇧🇷 Português</button>
+        <button class="lang-btn" onclick="selectLanguage('es')">🇪🇸 Español</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2) App Detail & Changelog Modal -->
+  <div id="appModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" onclick="closeAppModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <h2 id="detailTitle" style="font-size:1.5rem;">App Name</h2>
+        <button class="chip-btn" onclick="hideAppModal()">✕</button>
+      </div>
+      <div class="detail-meta" id="detailMeta"></div>
+      <h3 style="font-size:1rem; color:var(--accent);">What's New / Changelog</h3>
+      <ul class="changelog-list" id="detailChangelog"></ul>
+      <div class="modal-actions">
+        <a id="detailDownloadBtn" class="btn-download" href="#" target="_blank" rel="noopener noreferrer">Download Now</a>
+        <button class="chip-btn" onclick="hideAppModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>CM Team</span>
+      </div>
+      <button class="chip-btn" id="langTrigger" onclick="showLangModal()">🌐 Language</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="pill">CM Team • Modded Releases</div>
+    <h1>Next-Gen Mod Apps Hub</h1>
+    <p>Select an app to inspect its latest changelog, build notes, and jump directly to the official download page.</p>
+    <div class="status-bar">
+      <span id="translateStatus">Online Translator: Ready</span>
+    </div>
+  </section>
+
+  <!-- Apps Catalog -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <h2 style="font-size:1.6rem;">Available Apps</h2>
+        <p style="color:var(--muted); font-size:0.95rem;">Tap any card to open its release screen.</p>
+      </div>
+    </div>
+    <div class="apps-grid" id="appsGrid"></div>
+  </section>
+
+  <footer>
+    <p>© 2026 CM Team. All rights reserved.</p>
+  </footer>
+
+  <!-- Hidden Google Translate container (online fallback) -->
+  <div id="google_translate_element" style="display:none;"></div>
+
+  <script>
+    // Edit your apps, changelogs, and download URLs here
+    const APPS = [
+      {
+        id: "cm-youtube",
+        name: "CM YouTube",
+        category: "Media Mod",
+        version: "v20.12.1",
+        size: "84 MB",
+        summary: "Ad-free playback, background mode, and custom UI controls.",
+        downloadUrl: "https://example.com/download/cm-youtube",
+        changelog: [
+          "Added sponsor segment auto-skip toggle",
+          "Fixed PiP frame drop on Android 14+",
+          "Updated MicroG handshake stability"
+        ]
+      },
+      {
+        id: "vs-whatsapp",
+        name: "VS WhatsApp",
+        category: "Messenger Mod",
+        version: "v2.26.40",
+        size: "76 MB",
+        summary: "Privacy controls, media tweaks, and clean theme engine.",
+        downloadUrl: "https://example.com/download/vs-whatsapp",
+        changelog: [
+          "Improved anti-revoke message sync",
+          "Added custom chat bubble spacing options",
+          "Patched voice note duration display edge cases"
+        ]
+      },
+      {
+        id: "vs-whatsapp-extreme",
+        name: "VS WhatsApp Extreme",
+        category: "Power Mod",
+        version: "v2.26.40-EX",
+        size: "81 MB",
+        summary: "Extended customization pack with experimental privacy tools.",
+        downloadUrl: "https://example.com/download/vs-whatsapp-extreme",
+        changelog: [
+          "Unlocked extra freeze-last-seen profiles",
+          "Added dual-account backup quick action",
+          "Reduced RAM usage in large group chats"
+        ]
+      },
+      {
+        id: "vs-telegram",
+        name: "VS Telegram",
+        category: "Messenger Mod",
+        version: "v11.4.0",
+        size: "68 MB",
+        summary: "Fast client build with extra UI presets and export options.",
+        downloadUrl: "https://example.com/download/vs-telegram",
+        changelog: [
+          "Added folder quick-switch gesture",
+          "Improved sticker pack cache cleanup",
+          "Fixed RTL header alignment in channels"
+        ]
+      },
+      {
+        id: "cm-telegram",
+        name: "CM Telegram",
+        category: "Messenger Mod",
+        version: "v11.4.2",
+        size: "70 MB",
+        summary: "CM Team signature build focused on speed and clean defaults.",
+        downloadUrl: "https://example.com/download/cm-telegram",
+        changelog: [
+          "Enabled instant media compression presets",
+          "Refined dark OLED contrast tokens",
+          "Updated network retry backoff logic"
+        ]
+      }
+    ];
+
+    // Render App Cards
+    const appsGrid = document.getElementById("appsGrid");
+    appsGrid.innerHTML = APPS.map(app => `
+      <article class="app-card" onclick="openAppDetail('${app.id}')">
+        <div>
+          <div class="app-top">
+            <span class="app-tag">${app.category}</span>
+            <span class="ver">${app.version}</span>
+          </div>
+          <h3>${app.name}</h3>
+          <p>${app.summary}</p>
+        </div>
+        <div class="app-footer">
+          <span>Changelog & Download</span>
+          <span>→</span>
+        </div>
+      </article>
+    `).join("");
+
+    // Open App Detail Modal
+    function openAppDetail(id) {
+      const app = APPS.find(a => a.id === id);
+      if (!app) return;
+
+      document.getElementById("detailTitle").textContent = app.name;
+      document.getElementById("detailMeta").innerHTML = `
+        <span class="meta-badge">${app.category}</span>
+        <span class="meta-badge">${app.version}</span>
+        <span class="meta-badge">${app.size}</span>
+      `;
+      document.getElementById("detailChangelog").innerHTML = app.changelog
+        .map(item => `<li>• ${item}</li>`)
+        .join("");
+
+      const dlBtn = document.getElementById("detailDownloadBtn");
+      dlBtn.href = app.downloadUrl;
+      dlBtn.textContent = `Download ${app.name}`;
+
+      document.getElementById("appModal").classList.remove("hidden");
+    }
+
+    function hideAppModal() {
+      document.getElementById("appModal").classList.add("hidden");
+    }
+
+    function closeAppModal(e) {
+      if (e.target.id === "appModal") hideAppModal();
+    }
+
+    function showLangModal() {
+      document.getElementById("langModal").classList.remove("hidden");
+    }
+
+    // Online Translation Engine (no local dictionary)
+    const cache = new Map();
+
+    async function translateTextOnline(text, targetLang) {
+      if (targetLang === "en" || !text.trim()) return text;
+      const key = `${targetLang}:${text}`;
+      if (cache.has(key)) return cache.get(key);
+
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const translated = (data[0] || []).map(part => part[0]).join("") || text;
+        cache.set(key, translated);
+        return translated;
+      } catch {
+        return text;
+      }
+    }
+
+    function setGoogleTranslateCookie(lang) {
+      const value = lang === "en" ? "" : `/en/${lang}`;
+      document.cookie = `googtrans=${value}; path=/`;
+      document.cookie = `googtrans=${value}; domain=${location.hostname}; path=/`;
+    }
+
+    async function applyOnlineLanguage(lang) {
+      localStorage.setItem("cm_lang", lang);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      setGoogleTranslateCookie(lang);
+
+      const statusEl = document.getElementById("translateStatus");
+      statusEl.textContent = `Online Translator: ${lang.toUpperCase()}...`;
+
+      // Translate visible text nodes outside modals/scripts
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const parent = node.parentElement;
+          if (!parent) return NodeFilter.FILTER_REJECT;
+          if (["SCRIPT", "STYLE", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+          if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const nodes = [];
+      let current;
+      while ((current = walker.nextNode())) nodes.push(current);
+
+      // Store original English source once
+      nodes.forEach(node => {
+        if (!node._origText) node._origText = node.nodeValue;
+      });
+
+      for (const node of nodes) {
+        if (lang === "en") {
+          node.nodeValue = node._origText;
+        } else {
+          node.nodeValue = await translateTextOnline(node._origText, lang);
+        }
+      }
+
+      statusEl.textContent = `Online Translator: Active (${lang.toUpperCase()})`;
+    }
+
+    async function selectLanguage(lang) {
+      document.getElementById("langModal").classList.add("hidden");
+      await applyOnlineLanguage(lang);
+    }
+
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: "en",
+        includedLanguages: "en,ar,pt,es",
+        autoDisplay: false
+      }, "google_translate_element");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const saved = localStorage.getItem("cm_lang");
+      if (saved && ["en", "ar", "pt", "es"].includes(saved)) {
+        document.getElementById("langModal").classList.add("hidden");
+        applyOnlineLanguage(saved);
+      }
+    });
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+</body>
+</html>
