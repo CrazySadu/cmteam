@@ -76,8 +76,7 @@
       background:linear-gradient(90deg,#1d4ed8,#0284c7,#22d3ee);
       box-shadow:0 0 14px rgba(34,211,238,.7); animation:cmLoadProgress 5s linear forwards;
     }
-    .cm-loader-count { margin-top:13px; color:#dff7ff; font-size:.78rem; font-weight:800; letter-spacing:2px; }
-    body.cm-page-ready .wrap { opacity:1; transform:none; animation:cmContentReveal .7s cubic-bezier(.2,.75,.25,1) both; }
+body.cm-page-ready .wrap { opacity:1; transform:none; animation:cmContentReveal .7s cubic-bezier(.2,.75,.25,1) both; }
     @keyframes cmGlassShine { 0%,100%{left:-75%;opacity:0} 35%{opacity:1} 70%{left:125%;opacity:0} }
     @keyframes cmOrbFloat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-5px) scale(1.035)} }
     @keyframes cmOrbSpin { to{transform:rotate(360deg)} }
@@ -89,18 +88,39 @@
       body.cm-page-ready .wrap { animation:none; }
     }
 
+  
+    .cm-loader-mark {
+      position:absolute; inset:0; display:grid; place-items:center;
+      font-size:1.55rem; line-height:1; font-weight:900; letter-spacing:-1px;
+      color:#e8fbff; text-shadow:0 0 8px rgba(34,211,238,.95),0 0 22px rgba(34,211,238,.72);
+      animation:cmMarkPulse 1.6s ease-in-out infinite;
+    }
+    .cm-loader-mark::after {
+      content:""; position:absolute; width:48px; height:48px;
+      border:1px solid rgba(186,230,253,.42); border-radius:13px; transform:rotate(45deg);
+      box-shadow:inset 0 0 12px rgba(34,211,238,.12),0 0 12px rgba(34,211,238,.18);
+      animation:cmMarkFrame 3.2s ease-in-out infinite;
+    }
+    @keyframes cmMarkPulse {
+      0%,100% { transform:scale(.92); opacity:.82; }
+      50% { transform:scale(1.08); opacity:1; }
+    }
+    @keyframes cmMarkFrame {
+      0%,100% { transform:rotate(45deg) scale(.92); border-color:rgba(186,230,253,.28); }
+      50% { transform:rotate(135deg) scale(1.08); border-color:rgba(34,211,238,.82); }
+    }
+
   </style>
 </head>
 <body class="cm-page-loading">
 
   <div class="cm-liquid-loader" id="cmPageLoader" role="status" aria-live="polite">
     <div class="cm-glass-panel">
-      <div class="cm-loader-orb" aria-hidden="true"></div>
+      <div class="cm-loader-orb" aria-hidden="true"><span class="cm-loader-mark">CM</span></div>
       <div class="cm-loader-title">CM TEAM</div>
       <p class="cm-loader-subtitle">Preparing your experience...</p>
       <div class="cm-loader-track" aria-hidden="true"><span></span></div>
-      <div class="cm-loader-count" id="cmLoaderCount">05 SECONDS</div>
-    </div>
+</div>
   </div>
 
   <script data-cfasync="false" src="https://accountut.com/1/014fd288428eda77c96031aaf5cddfe3"></script>
@@ -128,7 +148,7 @@
       <h2 style="font-size:1.1rem; color:var(--cyan);">What's New</h2>
       <ul class="changelog">
         <li>• Sponsor segment auto-skip toggle</li>
-        <li>• Fixed PiP frame drop on Android 14+</li>
+        <li>• Marple features</li>
         <li>• Updated MicroG handshake stability</li>
       </ul>
       <button class="btn-grad" style="width:100%;" onclick="startCircleCountdown()">Start Download</button>
@@ -174,14 +194,7 @@
   <script>
     (function () {
       var loader = document.getElementById("cmPageLoader");
-      var count = document.getElementById("cmLoaderCount");
-      var secondsLeft = 5;
-      var counter = setInterval(function () {
-        secondsLeft -= 1;
-        if (count) count.textContent = secondsLeft > 0 ? "0" + secondsLeft + " SECONDS" : "READY";
-        if (secondsLeft <= 0) clearInterval(counter);
-      }, 1000);
-      window.setTimeout(function () {
+window.setTimeout(function () {
         if (loader) loader.classList.add("is-leaving");
         document.body.classList.remove("cm-page-loading");
         document.body.classList.add("cm-page-ready");
