@@ -16,28 +16,18 @@
     * { box-sizing:border-box; margin:0; padding:0; }
     body {
       min-height:100vh; display:flex; align-items:center; justify-content:center;
-      padding:20px; overflow:hidden; position:relative;
-      font-family:Inter,sans-serif; color:var(--text); background:var(--bg);
-    }
-    body::before {
-      content:""; position:fixed; inset:0; z-index:-2;
+      padding:20px; font-family:Inter,sans-serif; color:var(--text);
       background:
         radial-gradient(circle at 18% 18%,rgba(2,132,199,.28),transparent 34%),
         radial-gradient(circle at 85% 82%,rgba(29,78,216,.30),transparent 38%),
         linear-gradient(145deg,#06142b,#030812);
-    }
-    body::after {
-      content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
-      background:linear-gradient(180deg,rgba(4,11,24,.1),rgba(4,11,24,.5));
     }
     .welcome-card {
       width:100%; max-width:560px; padding:34px 26px; text-align:center;
       border:1px solid rgba(56,189,248,.35); border-radius:24px;
       background:linear-gradient(160deg,rgba(12,31,61,.96),rgba(6,15,32,.98));
       box-shadow:0 0 50px rgba(2,132,199,.26),0 30px 70px rgba(0,0,0,.65);
-      animation:appear .55s ease both;
     }
-    @keyframes appear { from { opacity:0; transform:translateY(16px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
     .badge {
       display:inline-flex; padding:6px 14px; margin-bottom:16px; border-radius:999px;
       color:var(--cyan); background:rgba(34,211,238,.12);
@@ -50,9 +40,7 @@
       color:#fff; border:2px solid rgba(34,211,238,.75);
       background:linear-gradient(145deg,#061326,#0b2b54);
       box-shadow:0 0 30px rgba(34,211,238,.45);
-      animation:glow 3s ease-in-out infinite;
     }
-    @keyframes glow { 50% { transform:scale(1.05); box-shadow:0 0 40px rgba(56,189,248,.7); } }
     h1 {
       font-size:clamp(2rem,6vw,2.85rem); font-weight:900; margin-bottom:10px;
       background:linear-gradient(90deg,#fff,var(--cyan),var(--sky));
@@ -69,9 +57,8 @@
       width:100%; margin-top:22px; padding:14px 20px; border:0; border-radius:13px;
       color:#fff; font-size:1rem; font-weight:800; cursor:pointer;
       background:linear-gradient(90deg,var(--blue-deep),var(--blue),var(--cyan));
-      box-shadow:0 0 20px rgba(2,132,199,.35); transition:transform .2s,box-shadow .2s;
+      box-shadow:0 0 20px rgba(2,132,199,.35);
     }
-    .next:hover { transform:translateY(-2px); box-shadow:0 0 30px rgba(34,211,238,.5); }
     @media(max-width:420px) { .welcome-card { padding:28px 18px; } .pills { gap:7px; } .pill { font-size:.72rem; } }
   </style>
 </head>
