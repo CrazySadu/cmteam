@@ -62,6 +62,34 @@
       0% { transform: scale(1.02) translate3d(0, 0, 0); }
       100% { transform: scale(1.08) translate3d(-18px, -12px, 0); }
     }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 20, 0.88);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9000;
+      padding: 20px;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .modal-backdrop.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .modal-card {
+      background: linear-gradient(160deg, rgba(12, 31, 61, 0.96), rgba(6, 15, 32, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 24px;
+      padding: 32px 26px;
+      max-width: 560px;
+      width: 100%;
+      box-shadow: 0 0 50px rgba(2, 132, 199, 0.26), 0 30px 70px rgba(0, 0, 0, 0.75);
+    }
+
+    .welcome-card { text-align: center; }
+
+    .welcome-top-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -86,11 +114,20 @@
       box-shadow: 0 0 26px rgba(34, 211, 238, 0.45);
       flex-shrink: 0;
     }
+
+    .logo-avatar {
       width: 96px;
       height: 96px;
       margin: 0 auto 14px;
       animation: avatarGlow 3.2s ease-in-out infinite;
     }
+
+    @keyframes avatarGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(34, 211, 238, 0.4); }
+      50% { transform: scale(1.05); box-shadow: 0 0 38px rgba(56, 189, 248, 0.75); }
+    }
+
+    .welcome-title {
       font-size: clamp(2rem, 6vw, 2.85rem);
       font-weight: 900;
       background: linear-gradient(90deg, #ffffff, var(--cyan), var(--sky));
@@ -98,11 +135,15 @@
       -webkit-text-fill-color: transparent;
       margin-bottom: 8px;
     }
+
+    .welcome-pills {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin: 18px 0 6px;
     }
+
+    .welcome-pill {
       padding: 10px 8px;
       border-radius: 14px;
       background: rgba(2, 132, 199, 0.14);
@@ -111,6 +152,24 @@
       color: var(--text);
       font-weight: 600;
     }
+
+    .btn-grad {
+      background: linear-gradient(90deg, var(--blue-deep), var(--blue), var(--cyan));
+      color: #ffffff;
+      font-weight: 800;
+      border: none;
+      border-radius: 13px;
+      padding: 13px 20px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 0 20px rgba(2, 132, 199, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-grad:hover {
       transform: translateY(-2px);
       box-shadow: 0 0 30px rgba(34, 211, 238, 0.5);
     }
@@ -298,7 +357,7 @@
         <div class="cm-avatar nav-logo" aria-hidden="true"></div>
         <span class="cmteam-text">CM Team</span>
       </a>
-      <a class="chip-btn" href="welcome.html" style="text-decoration:none;">Welcome</a>
+      <a class="chip-btn" href="index.html" style="text-decoration:none;">Welcome</a>
     </div>
   </header>
 
