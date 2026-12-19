@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#040b18" />
+  <title>Welcome — CM Team</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#040b18; --text:#eff8ff; --muted:#9ec5e6;
+      --blue-deep:#1d4ed8; --blue:#0284c7; --cyan:#22d3ee; --sky:#38bdf8;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      padding:20px; font-family:Inter,sans-serif; color:var(--text);
+      background:
+        radial-gradient(circle at 18% 18%,rgba(2,132,199,.28),transparent 34%),
+        radial-gradient(circle at 85% 82%,rgba(29,78,216,.30),transparent 38%),
+        linear-gradient(145deg,#06142b,#030812);
+    }
+    .welcome-card {
+      width:100%; max-width:560px; padding:34px 26px; text-align:center;
+      border:1px solid rgba(56,189,248,.35); border-radius:24px;
+      background:linear-gradient(160deg,rgba(12,31,61,.96),rgba(6,15,32,.98));
+      box-shadow:0 0 50px rgba(2,132,199,.26),0 30px 70px rgba(0,0,0,.65);
+    }
+    .badge {
+      display:inline-flex; padding:6px 14px; margin-bottom:16px; border-radius:999px;
+      color:var(--cyan); background:rgba(34,211,238,.12);
+      border:1px solid rgba(34,211,238,.35); font-size:.78rem;
+      font-weight:700; letter-spacing:.8px; text-transform:uppercase;
+    }
+    .logo {
+      width:96px; height:96px; margin:0 auto 16px; border-radius:50%;
+      display:grid; place-items:center; font-size:34px; font-weight:900;
+      color:#fff; border:2px solid rgba(34,211,238,.75);
+      background:linear-gradient(145deg,#061326,#0b2b54);
+      box-shadow:0 0 30px rgba(34,211,238,.45);
+    }
+    h1 {
+      font-size:clamp(2rem,6vw,2.85rem); font-weight:900; margin-bottom:10px;
+      background:linear-gradient(90deg,#fff,var(--cyan),var(--sky));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    p { color:var(--muted); font-size:.98rem; line-height:1.7; }
+    .pills { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:22px 0 8px; }
+    .pill {
+      padding:10px 8px; border-radius:14px; font-size:.8rem; font-weight:600;
+      color:var(--text); background:rgba(2,132,199,.14);
+      border:1px solid rgba(56,189,248,.25);
+    }
+    .next {
+      width:100%; margin-top:22px; padding:14px 20px; border:0; border-radius:13px;
+      color:#fff; font-size:1rem; font-weight:800; cursor:pointer;
+      background:linear-gradient(90deg,var(--blue-deep),var(--blue),var(--cyan));
+      box-shadow:0 0 20px rgba(2,132,199,.35);
+    }
+    @media(max-width:420px) { .welcome-card { padding:28px 18px; } .pills { gap:7px; } .pill { font-size:.72rem; } }
+  
+/* CM Team matching neon-glass welcome screen */
+body {
+  position:relative; overflow:hidden;
+  background:#020817 url("assets/cm-team-wallpaper.svg") center/cover fixed no-repeat;
+}
+body::before {
+  content:""; position:fixed; inset:0; pointer-events:none;
+  background:linear-gradient(180deg,rgba(2,8,23,.48),rgba(2,8,23,.82));
+}
+.welcome-card {
+  position:relative; z-index:1; overflow:hidden;
+  max-width:600px; padding:38px 30px;
+  background:linear-gradient(145deg,rgba(8,31,63,.84),rgba(2,12,29,.9));
+  border:1px solid rgba(56,189,248,.34); border-radius:28px;
+  backdrop-filter:blur(22px) saturate(160%);
+  box-shadow:0 24px 80px rgba(0,0,0,.45),0 0 48px rgba(0,145,255,.18),inset 0 1px 0 rgba(255,255,255,.12);
+  animation:cmWelcomeIn .85s cubic-bezier(.2,.75,.25,1) both;
+}
+.welcome-card::before {
+  content:""; position:absolute; width:300px; height:300px; border:1px solid rgba(34,211,238,.22);
+  border-radius:50%; top:-190px; left:calc(50% - 150px);
+  box-shadow:0 0 0 18px rgba(34,211,238,.035),0 0 0 38px rgba(34,211,238,.025);
+}
+.logo {
+  position:relative; width:112px; height:112px; font-size:40px;
+  background:radial-gradient(circle at 30% 25%,#1c6b9c,#06172f 68%);
+  border:2px solid #22d3ee; box-shadow:0 0 0 7px rgba(34,211,238,.08),0 0 38px rgba(34,211,238,.45);
+  animation:cmLogoPulse 2.8s ease-in-out infinite;
+}
+.badge { border-color:rgba(34,211,238,.35); }
+.pill { background:rgba(3,40,78,.5); border-color:rgba(56,189,248,.24); }
+.next {
+  position:relative; z-index:1; min-height:52px; border-radius:13px;
+  box-shadow:0 10px 30px rgba(2,132,199,.3),inset 0 1px 0 rgba(255,255,255,.2);
+}
+@keyframes cmWelcomeIn { from{opacity:0;transform:translateY(22px) scale(.98)} to{opacity:1;transform:none} }
+@keyframes cmLogoPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.045)} }
+@media(max-width:480px) { .welcome-card { padding:32px 20px; } }
+
+
+/* CM Team unified neon glass theme */
+:root { color-scheme: dark; }
+body { background-color:#020817; }
+.app-card, .section, .hero, .page-card { backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+.app-card { border:1px solid rgba(56,189,248,.28); background:linear-gradient(145deg,rgba(5,25,54,.94),rgba(2,12,29,.96)); box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.05); }
+.app-card:hover { transform:translateY(-3px); border-color:rgba(34,211,238,.65); box-shadow:0 14px 34px rgba(0,110,255,.16); }
+.chip-btn, .back-btn { border-radius:999px; }
+  </style>
+</head>
+<body>
+  <main class="welcome-card">
+    <div class="badge">⚡ CrazySadu</div>
+    <div class="logo" aria-label="CM Team Logo">CM</div>
+    <h1>Welcome CM Team</h1>
+    <p>Official mod releases, changelogs, and fast downloads.</p>
+    <div class="pills">
+      <div class="pill">Mod Apps</div>
+      <div class="pill">100% Safe</div>
+      <div class="pill">Direct Links</div>
+    </div>
+    <button class="next" type="button" onclick="window.location.href='home.html'">Next →</button>
+  </main>
+</body>
+</html>
