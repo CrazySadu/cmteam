@@ -340,7 +340,6 @@
       background: rgba(4, 11, 24, 0.72);
     }
 
-    /* CM Team home entrance animation */
     body.cm-home-animated header, body.cm-home-animated .hero,
     body.cm-home-animated > .ad-box, body.cm-home-animated .section,
     body.cm-home-animated footer {
@@ -364,7 +363,6 @@
       body.cm-home-animated .section,body.cm-home-animated footer,body.cm-home-animated .apps-grid > * { animation:none; }
     }
 
-    /* Screenshot-matched CM Team visual refinement */
     body { background:#020817; }
     .wallpaper-bg { opacity:.96; }
     .wallpaper-overlay {
@@ -408,7 +406,6 @@
       .app-card { min-height:185px; padding:18px; }
     }
 
-    /* CM Team unified neon glass theme */
     :root { color-scheme: dark; }
     body { background-color:#020817; }
     .app-card, .section, .hero, .page-card { backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
@@ -416,7 +413,6 @@
     .app-card:hover { transform:translateY(-3px); border-color:rgba(34,211,238,.65); box-shadow:0 14px 34px rgba(0,110,255,.16); }
     .chip-btn, .back-btn { border-radius:999px; }
 
-    /* CM Team language selector */
     .cm-language-picker{position:relative;flex:0 0 auto;margin-left:auto;margin-right:10px;z-index:80}
     .cm-language-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 12px;border:1px solid rgba(56,189,248,.35);border-radius:999px;background:rgba(8,29,58,.88);color:#eaf7ff;font:700 .9rem Inter,sans-serif;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.18)}
     .cm-language-trigger:hover,.cm-language-trigger:focus-visible{border-color:var(--cyan);outline:none;box-shadow:0 0 0 3px rgba(34,211,238,.14)}
@@ -428,7 +424,6 @@
     @media(max-width:520px){.nav-wrap{gap:7px;padding-left:13px;padding-right:13px}.cm-language-picker{margin-left:auto;margin-right:0}.cm-language-trigger{min-height:39px;padding:7px 9px;font-size:.78rem;gap:5px}.chip-btn{padding-left:13px!important;padding-right:13px!important}}
     html[dir="rtl"]{direction:rtl} html[dir="rtl"] body{text-align:inherit} html[dir="rtl"] .cm-language-picker{margin-left:0;margin-right:auto} html[dir="rtl"] .cm-language-menu{right:auto;left:0} html[dir="rtl"] .cm-language-menu button{text-align:right} html[dir="rtl"] .nav-wrap{direction:rtl}
 
-    /* ===== Available Apps Hover & Android Touch Highlight Animation ===== */
     .apps-grid .app-card {
       position: relative;
       overflow: hidden;
@@ -523,11 +518,11 @@
   <!-- Header -->
   <header>
     <div class="nav-wrap">
-      <a href="index.html" class="cmteam-brand">
+      <a href="index.html" class="cmteam-brand" data-keep-lang="true">
         <div class="cm-avatar nav-logo" aria-hidden="true"></div>
-        <span class="cmteam-text">CM Team</span>
+        <span class="cmteam-text" data-no-translate>CM Team</span>
       </a>
-      <div class="cm-language-picker" id="cmLanguagePicker">
+      <div class="cm-language-picker" id="cmLanguagePicker" data-no-translate>
         <button class="cm-language-trigger" id="cmLanguageTrigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Choose language">
           <span class="globe" aria-hidden="true">◎</span><span id="cmLanguageCurrent">English</span><span aria-hidden="true">▾</span>
         </button>
@@ -538,19 +533,19 @@
           <button type="button" data-language="es">Español</button>
         </div>
       </div>
-      <a class="chip-btn" href="index.html" style="text-decoration:none;">Welcome</a>
+      <a class="chip-btn" href="index.html" data-keep-lang="true" style="text-decoration:none;">Welcome</a>
     </div>
   </header>
 
   <!-- Hero -->
   <section class="hero">
-    <div class="cm-art">CM Team</div>
+    <div class="cm-art" data-no-translate>CM Team</div>
     <h1>Next Level Mod Apps</h1>
     <p>Select any CM Team build to open its release page, changelog, and download.</p>
   </section>
 
   <!-- Adsterra Native Banner Slot (Script 3) -->
-  <div class="ad-box">
+  <div class="ad-box" data-no-translate>
     <script async fetchpriority="high" data-cfasync="false" src="https://bellnewyork.org/21/db70908858efa3a57d431f8428beee50"></script>
     <div id="container-db70908858efa3a57d431f8428beee50"></div>
   </div>
@@ -565,7 +560,7 @@
   </section>
 
   <!-- Adsterra 468x60 Banner Slot (Script 5) -->
-  <div class="ad-box">
+  <div class="ad-box" data-no-translate>
     <script>
       atOptions = {
         'key' : '838dc5eea6a12fbc3d8548ce1d9a5aee',
@@ -638,7 +633,7 @@
 
     const appsGrid = document.getElementById("appsGrid");
     appsGrid.innerHTML = APPS.map(app => `
-      <a class="app-card" href="${app.page}">
+      <a class="app-card" href="${app.page}" data-keep-lang="true">
         <div>
           <div class="app-top">
             <div class="app-left">
