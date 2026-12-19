@@ -8,16 +8,15 @@
   };
 
   const STORAGE_KEY = 'cmteam_site_language';
-  const CACHE_PREFIX = 'cmteam_live_translation_v3:';
+  const CACHE_PREFIX = 'cmteam_live_translation_v2:';
   const API_URL = 'https://api.mymemory.translated.net/get';
-  const MAX_CONCURRENT = 3;
-  const REQUEST_TIMEOUT_MS = 6500;
+  const MAX_CONCURRENT = 2;
+  const REQUEST_TIMEOUT_MS = 8000;
   const MAX_CACHE_ENTRIES = 600;
 
   const textState = new WeakMap();
   const attrState = new WeakMap();
   const inFlight = new Map();
-  const ignoredMutations = new WeakSet();
 
   let currentLanguage = 'en';
   let generation = 0;
@@ -33,7 +32,6 @@
   let originalDocumentTitle = document.title;
   let renderedDocumentTitle = document.title;
   let isApplyingLanguage = false;
-  let activeController = null;
 
   function hash(value) {
     let h = 2166136261;
@@ -48,22 +46,13 @@
     return CACHE_PREFIX + target + ':' + hash(source);
   }
 
-  function sanitizeTranslatedText(text) {
-    if (typeof text !== 'string') return '';
-    let cleaned = text.replace(/<\/?g\b[^>]*>/gi, '');
-    const textarea = document.createElement('textarea');
-    textarea.innerHTML = cleaned;
-    cleaned = textarea.value;
-    return cleaned.replace(/<\/?g\b[^>]*>/gi, '');
-  }
-
   function cacheRead(source, target) {
     try {
       const raw = localStorage.getItem(cacheKey(source, target));
       if (!raw) return null;
       const item = JSON.parse(raw);
       return item && item.source === source && typeof item.translation === 'string'
-        ? sanitizeTranslatedText(item.translation)
+        ? item.translation
         : null;
     } catch (_) {
       return null;
@@ -83,7 +72,9 @@
           localStorage.removeItem(keys[i]);
         }
       }
-    } catch (_) {}
+    } catch (_) {
+      // Ignore storage quota errors.
+    }
   }
 
   function cacheWrite(source, target, translation) {
@@ -93,7 +84,9 @@
         cacheKey(source, target),
         JSON.stringify({ source, translation, ts: Date.now() })
       );
-    } catch (_) {}
+    } catch (_) {
+      // Storage may be disabled or full; live translation still works.
+    }
   }
 
   function splitText(text, maxBytes) {
@@ -119,32 +112,22 @@
     return parts;
   }
 
-  async function fetchWithTimeout(url, timeoutMs, token) {
+  async function fetchWithTimeout(url, timeoutMs) {
     const controller = new AbortController();
-    activeController = controller;
     const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-    const onGenChange = () => {
-      if (token !== generation) controller.abort();
-    };
-    const poll = setInterval(onGenChange, 120);
-
     try {
       return await fetch(url, {
         method: 'GET',
         mode: 'cors',
-        cache: 'force-cache',
+        cache: 'no-store',
         signal: controller.signal,
       });
     } finally {
       clearTimeout(timer);
-      clearInterval(poll);
-      if (activeController === controller) activeController = null;
     }
   }
 
   async function requestTranslation(source, target, token) {
-    if (token !== generation) return null;
     const cached = cacheRead(source, target);
     if (cached !== null) return cached;
 
@@ -164,26 +147,28 @@
         mt: '1',
       });
 
-      const response = await fetchWithTimeout(
-        API_URL + '?' + params.toString(),
-        REQUEST_TIMEOUT_MS,
-        token
-      );
-      if (token !== generation) return null;
+      let response;
+      try {
+        response = await fetchWithTimeout(API_URL + '?' + params.toString(), REQUEST_TIMEOUT_MS);
+      } catch (err) {
+        throw new Error(err && err.name === 'AbortError' ? 'Translation timeout' : 'Network error');
+      }
+
       if (!response.ok) {
-        throw new Error('HTTP ' + response.status);
+        throw new Error('Translation service HTTP ' + response.status);
       }
 
       const data = await response.json();
       const statusCode = Number(data && data.responseStatus);
       const out = data && data.responseData && data.responseData.translatedText;
+
       if (statusCode !== 200 || typeof out !== 'string' || !out) {
-        throw new Error((data && data.responseDetails) || 'Unavailable');
+        throw new Error((data && data.responseDetails) || 'Translation unavailable');
       }
-      translated.push(sanitizeTranslatedText(out));
+      translated.push(out);
     }
 
-    const result = sanitizeTranslatedText(translated.join(''));
+    const result = translated.join('');
     if (token === generation && result) {
       cacheWrite(source, target, result);
     }
@@ -193,13 +178,8 @@
   function drainQueue() {
     while (activeRequests < MAX_CONCURRENT && pendingQueue.length > 0) {
       const job = pendingQueue.shift();
-      if (!job || job.token !== generation) {
-        if (job) job.resolve(null);
-        continue;
-      }
       activeRequests++;
-      job
-        .run()
+      job.run()
         .then(job.resolve, job.reject)
         .finally(() => {
           activeRequests--;
@@ -210,11 +190,12 @@
 
   function enqueueTranslation(source, target, token) {
     const key = target + '::' + source;
-    if (inFlight.has(key)) return inFlight.get(key);
+    if (inFlight.has(key)) {
+      return inFlight.get(key);
+    }
 
     const promise = new Promise((resolve, reject) => {
       pendingQueue.push({
-        token,
         run: () => requestTranslation(source, target, token),
         resolve,
         reject,
@@ -231,7 +212,7 @@
   function shouldSkipElement(el) {
     if (!el || !el.closest) return true;
     return !!el.closest(
-      'script,style,noscript,textarea,code,pre,svg,canvas,video,audio,iframe,[data-no-translate],.notranslate,[translate="no"],#cmLanguagePicker'
+      'script,style,noscript,textarea,code,pre,svg,canvas,video,audio,iframe,[data-no-translate],#cmLanguagePicker'
     );
   }
 
@@ -241,39 +222,38 @@
     return shouldSkipElement(parent);
   }
 
-  function setNodeValueSafely(node, value) {
-    ignoredMutations.add(node);
-    node.nodeValue = value;
-  }
-
-  function setAttrSafely(el, attr, value) {
-    ignoredMutations.add(el);
-    el.setAttribute(attr, value);
+  function yieldToMainThread() {
+    return new Promise(resolve => {
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => resolve());
+      } else {
+        setTimeout(resolve, 0);
+      }
+    });
   }
 
   async function translateTextNode(node, token) {
-    if (!node || !node.isConnected || token !== generation || shouldSkipText(node)) return;
+    if (!node || !node.isConnected || shouldSkipText(node)) return;
 
     let state = textState.get(node);
     const visibleNow = node.nodeValue;
     if (typeof visibleNow !== 'string') return;
 
-    const cleanedVisible = sanitizeTranslatedText(visibleNow);
-    if (cleanedVisible !== visibleNow) {
-      setNodeValueSafely(node, cleanedVisible);
-    }
-
     if (!state) {
-      state = { source: cleanedVisible, rendered: cleanedVisible };
+      state = { source: visibleNow, rendered: visibleNow };
       textState.set(node, state);
-    } else if (cleanedVisible !== state.rendered && cleanedVisible !== state.source) {
-      state.source = cleanedVisible;
-      state.rendered = cleanedVisible;
+    } else if (visibleNow !== state.rendered && visibleNow !== state.source) {
+      state.source = visibleNow;
+      state.rendered = visibleNow;
     }
 
     const source = state.source;
     if (!source || !source.trim() || currentLanguage === 'en') {
-      if (node.nodeValue !== source) setNodeValueSafely(node, source);
+      if (node.nodeValue !== source) {
+        pauseObserver(() => {
+          node.nodeValue = source;
+        });
+      }
       state.rendered = source;
       return;
     }
@@ -283,15 +263,19 @@
       const translated = await enqueueTranslation(source, target, token);
       if (!translated || token !== generation || !node.isConnected) return;
       if (node.nodeValue !== state.rendered && node.nodeValue !== source) return;
-      if (node.nodeValue !== translated) setNodeValueSafely(node, translated);
+      if (node.nodeValue !== translated) {
+        pauseObserver(() => {
+          node.nodeValue = translated;
+        });
+      }
       state.rendered = translated;
-    } catch (_) {
-      // Keep current text without freezing UI.
+    } catch (error) {
+      console.warn('[CM Language] Could not translate text:', error.message);
     }
   }
 
   async function translateAttribute(element, attribute, token) {
-    if (!element || !element.isConnected || token !== generation || shouldSkipElement(element)) return;
+    if (!element || !element.isConnected || shouldSkipElement(element)) return;
 
     let state = attrState.get(element);
     if (!state) {
@@ -302,20 +286,19 @@
     const now = element.getAttribute(attribute);
     if (now == null) return;
 
-    const cleanedNow = sanitizeTranslatedText(now);
-    if (cleanedNow !== now) setAttrSafely(element, attribute, cleanedNow);
-
     let item = state[attribute];
     if (!item) {
-      item = state[attribute] = { source: cleanedNow, rendered: cleanedNow };
-    } else if (cleanedNow !== item.rendered && cleanedNow !== item.source) {
-      item.source = cleanedNow;
-      item.rendered = cleanedNow;
+      item = state[attribute] = { source: now, rendered: now };
+    } else if (now !== item.rendered && now !== item.source) {
+      item.source = now;
+      item.rendered = now;
     }
 
     if (currentLanguage === 'en' || !item.source.trim()) {
-      if (element.getAttribute(attribute) !== item.source) {
-        setAttrSafely(element, attribute, item.source);
+      if (now !== item.source) {
+        pauseObserver(() => {
+          element.setAttribute(attribute, item.source);
+        });
       }
       item.rendered = item.source;
       return;
@@ -325,11 +308,18 @@
     try {
       const translated = await enqueueTranslation(item.source, target, token);
       if (!translated || token !== generation || !element.isConnected) return;
-      const cur = element.getAttribute(attribute);
-      if (cur !== item.rendered && cur !== item.source) return;
-      if (cur !== translated) setAttrSafely(element, attribute, translated);
+      if (element.getAttribute(attribute) !== item.rendered && element.getAttribute(attribute) !== item.source) {
+        return;
+      }
+      if (element.getAttribute(attribute) !== translated) {
+        pauseObserver(() => {
+          element.setAttribute(attribute, translated);
+        });
+      }
       item.rendered = translated;
-    } catch (_) {}
+    } catch (error) {
+      console.warn('[CM Language] Could not translate ' + attribute + ':', error.message);
+    }
   }
 
   function collectText(root) {
@@ -347,12 +337,10 @@
     if (!root || token !== generation) return;
 
     const nodes = root.nodeType === Node.TEXT_NODE ? [root] : collectText(root);
-    const batchSize = 12;
-
-    for (let i = 0; i < nodes.length; i += batchSize) {
+    for (let i = 0; i < nodes.length; i++) {
       if (token !== generation) return;
-      const slice = nodes.slice(i, i + batchSize);
-      await Promise.all(slice.map(n => translateTextNode(n, token)));
+      await translateTextNode(nodes[i], token);
+      if (i > 0 && i % 40 === 0) await yieldToMainThread();
     }
 
     const elements = [];
@@ -361,17 +349,16 @@
       elements.push(...root.querySelectorAll('[title],[placeholder],[aria-label],[alt]'));
     }
 
-    for (let i = 0; i < elements.length; i += batchSize) {
+    for (let i = 0; i < elements.length; i++) {
       if (token !== generation) return;
-      const slice = elements.slice(i, i + batchSize);
-      const tasks = [];
-      for (const el of slice) {
-        if (shouldSkipElement(el)) continue;
-        for (const attr of ['title', 'placeholder', 'aria-label', 'alt']) {
-          if (el.hasAttribute(attr)) tasks.push(translateAttribute(el, attr, token));
+      const el = elements[i];
+      if (shouldSkipElement(el)) continue;
+      for (const attribute of ['title', 'placeholder', 'aria-label', 'alt']) {
+        if (el.hasAttribute(attribute)) {
+          await translateAttribute(el, attribute, token);
         }
       }
-      await Promise.all(tasks);
+      if (i > 0 && i % 40 === 0) await yieldToMainThread();
     }
   }
 
@@ -400,7 +387,9 @@
         document.title = translated;
         renderedDocumentTitle = translated;
       }
-    } catch (_) {}
+    } catch (error) {
+      console.warn('[CM Language] Could not translate page title:', error.message);
+    }
   }
 
   function startObserver() {
@@ -414,13 +403,21 @@
     });
   }
 
-  function flushMutations() {
-    pendingMutations.timer = null;
-    if (currentLanguage === 'en') {
-      pendingMutations.nodes.clear();
-      pendingMutations.attrs.length = 0;
+  function pauseObserver(fn) {
+    if (!observer) {
+      fn();
       return;
     }
+    observer.disconnect();
+    try {
+      fn();
+    } finally {
+      if (!isApplyingLanguage) startObserver();
+    }
+  }
+
+  function flushMutations() {
+    pendingMutations.timer = null;
     const token = generation;
     const nodes = Array.from(pendingMutations.nodes);
     const attrs = pendingMutations.attrs.splice(0, pendingMutations.attrs.length);
@@ -429,8 +426,11 @@
     (async () => {
       for (const node of nodes) {
         if (token !== generation) return;
-        if (node.nodeType === Node.TEXT_NODE) await translateTextNode(node, token);
-        else await translateRoot(node, token);
+        if (node.nodeType === Node.TEXT_NODE) {
+          await translateTextNode(node, token);
+        } else {
+          await translateRoot(node, token);
+        }
       }
       for (const item of attrs) {
         if (token !== generation) return;
@@ -441,7 +441,7 @@
 
   function scheduleMutations() {
     if (pendingMutations.timer !== null) return;
-    pendingMutations.timer = setTimeout(flushMutations, 180);
+    pendingMutations.timer = setTimeout(flushMutations, 120);
   }
 
   async function applyLanguage(language) {
@@ -450,14 +450,6 @@
     generation++;
     const token = generation;
     isApplyingLanguage = true;
-
-    if (activeController) {
-      try { activeController.abort(); } catch (_) {}
-    }
-    while (pendingQueue.length > 0) {
-      const stale = pendingQueue.shift();
-      if (stale) stale.resolve(null);
-    }
 
     const cfg = LANGUAGES[currentLanguage];
     document.documentElement.lang = currentLanguage;
@@ -470,12 +462,14 @@
 
     try {
       await translateDocumentTitle(token);
-      if (document.body && token === generation) {
+      if (document.body) {
         await translateRoot(document.body, token);
       }
     } finally {
       isApplyingLanguage = false;
-      if (token === generation) startObserver();
+      if (token === generation) {
+        startObserver();
+      }
     }
   }
 
@@ -483,7 +477,9 @@
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved && LANGUAGES[saved]) currentLanguage = saved;
-    } catch (_) {}
+    } catch (_) {
+      // Continue with English when storage is unavailable.
+    }
 
     const trigger = document.getElementById('cmLanguageTrigger');
     const menu = document.getElementById('cmLanguageMenu');
@@ -523,25 +519,19 @@
     }
 
     observer = new MutationObserver(records => {
-      if (isApplyingLanguage || currentLanguage === 'en') return;
+      if (isApplyingLanguage) return;
       for (const record of records) {
         if (record.type === 'characterData') {
-          if (ignoredMutations.has(record.target)) {
-            ignoredMutations.delete(record.target);
-            continue;
+          if (!shouldSkipText(record.target)) {
+            pendingMutations.nodes.add(record.target);
           }
-          if (!shouldSkipText(record.target)) pendingMutations.nodes.add(record.target);
         } else if (record.type === 'attributes') {
-          const el = record.target;
-          if (ignoredMutations.has(el)) {
-            ignoredMutations.delete(el);
-            continue;
-          }
+          const element = record.target;
           if (
-            !shouldSkipElement(el) &&
+            !shouldSkipElement(element) &&
             ['title', 'placeholder', 'aria-label', 'alt'].includes(record.attributeName)
           ) {
-            pendingMutations.attrs.push({ element: el, attributeName: record.attributeName });
+            pendingMutations.attrs.push({ element, attributeName: record.attributeName });
           }
         } else {
           for (const node of record.addedNodes) {
