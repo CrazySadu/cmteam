@@ -28,9 +28,81 @@
     .ring-bg { fill:none; stroke:rgba(186,230,253,0.16); stroke-width:10; }
     .ring-progress { fill:none; stroke:url(#ringGrad); stroke-width:10; stroke-linecap:round; stroke-dasharray:440; stroke-dashoffset:0; transition:stroke-dashoffset 0.95s linear; }
     .ring-number { position:absolute; font-size:3.1rem; font-weight:900; }
+  
+    /* CM Team liquid-glass page intro */
+    body.cm-page-loading .wrap { opacity: 0; transform: translateY(14px); }
+    .cm-liquid-loader {
+      position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 22px; padding: 24px; text-align: center;
+      color: #eff8ff;
+      background: radial-gradient(circle at 50% 38%, rgba(34,211,238,.16), transparent 38%), rgba(3,10,24,.72);
+      -webkit-backdrop-filter: blur(22px) saturate(165%); backdrop-filter: blur(22px) saturate(165%);
+      opacity: 1; visibility: visible; transition: opacity .55s ease, visibility .55s ease;
+    }
+    .cm-liquid-loader.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+    .cm-glass-panel {
+      width: min(310px,86vw); padding: 30px 24px 25px; border-radius: 28px;
+      border: 1px solid rgba(186,230,253,.28);
+      background: linear-gradient(145deg,rgba(255,255,255,.16),rgba(9,25,52,.34) 48%,rgba(34,211,238,.08));
+      box-shadow: 0 18px 70px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.22), 0 0 36px rgba(34,211,238,.12);
+      -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%);
+      position: relative; overflow: hidden;
+    }
+    .cm-glass-panel::before {
+      content:""; position:absolute; top:-55%; left:-70%; width:65%; height:210%; transform:rotate(28deg);
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.19),transparent);
+      animation:cmGlassShine 2.2s ease-in-out infinite; pointer-events:none;
+    }
+    .cm-loader-orb {
+      width:76px; height:76px; margin:0 auto 18px; border-radius:50%;
+      border:2px solid rgba(34,211,238,.34);
+      background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.5),rgba(34,211,238,.18) 30%,rgba(29,78,216,.2) 72%);
+      box-shadow:0 0 24px rgba(34,211,238,.34),inset 0 0 20px rgba(255,255,255,.12);
+      position:relative; animation:cmOrbFloat 1.8s ease-in-out infinite;
+    }
+    .cm-loader-orb::after {
+      content:""; position:absolute; inset:-8px; border:2px solid transparent; border-top-color:#22d3ee;
+      border-right-color:rgba(56,189,248,.55); border-radius:50%; animation:cmOrbSpin 1.15s linear infinite;
+    }
+    .cm-loader-title {
+      font-size:1.12rem; font-weight:900; letter-spacing:.6px;
+      background:linear-gradient(90deg,#fff,#22d3ee,#93c5fd); -webkit-background-clip:text;
+      background-clip:text; color:transparent;
+    }
+    .cm-loader-subtitle { margin-top:7px; color:#b9d9ef; font-size:.84rem; }
+    .cm-loader-track { height:5px; width:100%; margin-top:22px; border-radius:99px; background:rgba(186,230,253,.17); overflow:hidden; }
+    .cm-loader-track span {
+      display:block; width:0; height:100%; border-radius:inherit;
+      background:linear-gradient(90deg,#1d4ed8,#0284c7,#22d3ee);
+      box-shadow:0 0 14px rgba(34,211,238,.7); animation:cmLoadProgress 5s linear forwards;
+    }
+    .cm-loader-count { margin-top:13px; color:#dff7ff; font-size:.78rem; font-weight:800; letter-spacing:2px; }
+    body.cm-page-ready .wrap { opacity:1; transform:none; animation:cmContentReveal .7s cubic-bezier(.2,.75,.25,1) both; }
+    @keyframes cmGlassShine { 0%,100%{left:-75%;opacity:0} 35%{opacity:1} 70%{left:125%;opacity:0} }
+    @keyframes cmOrbFloat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-5px) scale(1.035)} }
+    @keyframes cmOrbSpin { to{transform:rotate(360deg)} }
+    @keyframes cmLoadProgress { to{width:100%} }
+    @keyframes cmContentReveal { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+    @media(prefers-reduced-motion:reduce) {
+      .cm-glass-panel::before,.cm-loader-orb,.cm-loader-orb::after,.cm-loader-track span { animation:none; }
+      .cm-loader-track span { width:100%; }
+      body.cm-page-ready .wrap { animation:none; }
+    }
+
   </style>
 </head>
-<body>
+<body class="cm-page-loading">
+
+  <div class="cm-liquid-loader" id="cmPageLoader" role="status" aria-live="polite">
+    <div class="cm-glass-panel">
+      <div class="cm-loader-orb" aria-hidden="true"></div>
+      <div class="cm-loader-title">CM TEAM</div>
+      <p class="cm-loader-subtitle">Preparing your experience...</p>
+      <div class="cm-loader-track" aria-hidden="true"><span></span></div>
+      <div class="cm-loader-count" id="cmLoaderCount">05 SECONDS</div>
+    </div>
+  </div>
+
   <script data-cfasync="false" src="https://accountut.com/1/014fd288428eda77c96031aaf5cddfe3"></script>
   <script data-cfasync="false" src="https://bellnewyork.org/14/e9f1b004910b165972b400b61d12f3d6"></script>
 
@@ -98,5 +170,27 @@
     }
     function cancelCircleCountdown() { clearInterval(ringTimer); document.getElementById("ringOverlay").classList.add("hidden"); }
   </script>
+
+  <script>
+    (function () {
+      var loader = document.getElementById("cmPageLoader");
+      var count = document.getElementById("cmLoaderCount");
+      var secondsLeft = 5;
+      var counter = setInterval(function () {
+        secondsLeft -= 1;
+        if (count) count.textContent = secondsLeft > 0 ? "0" + secondsLeft + " SECONDS" : "READY";
+        if (secondsLeft <= 0) clearInterval(counter);
+      }, 1000);
+      window.setTimeout(function () {
+        if (loader) loader.classList.add("is-leaving");
+        document.body.classList.remove("cm-page-loading");
+        document.body.classList.add("cm-page-ready");
+        window.setTimeout(function () {
+          if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
+        }, 600);
+      }, 5000);
+    })();
+  </script>
+
 </body>
 </html>
