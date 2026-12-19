@@ -309,53 +309,6 @@
       box-shadow: 0 0 30px rgba(34, 211, 238, 0.24);
     }
 
-    /* Touch / click feedback for every app in Available Apps */
-    .app-card {
-      -webkit-tap-highlight-color: transparent;
-      transform-origin: center;
-      will-change: transform, box-shadow;
-      position: relative;
-      overflow: hidden;
-    }
-    .app-card:active {
-      transform: translateY(-2px) scale(.975);
-      border-color: var(--cyan);
-      background: linear-gradient(145deg, rgba(8, 48, 88, .98), rgba(3, 20, 43, .98));
-      box-shadow:
-        0 0 0 2px rgba(34, 211, 238, .16),
-        0 0 22px rgba(34, 211, 238, .48),
-        0 14px 34px rgba(0, 110, 255, .22),
-        inset 0 1px 0 rgba(255, 255, 255, .12);
-      transition-duration: .09s;
-    }
-    .app-card:focus-visible {
-      outline: 2px solid var(--cyan);
-      outline-offset: 4px;
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 4px rgba(34, 211, 238, .14), 0 0 28px rgba(34, 211, 238, .35);
-    }
-    .app-card:active .app-icon {
-      transform: scale(1.08) rotate(-3deg);
-      border-color: rgba(103, 232, 249, .8);
-      box-shadow: 0 0 24px rgba(34, 211, 238, .55);
-    }
-    .app-icon {
-      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
-    }
-    @media (hover: none) {
-      .app-card:hover {
-        transform: none;
-      }
-      .app-card:active {
-        transform: translateY(-2px) scale(.975);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .app-card, .app-icon {
-        transition: none !important;
-      }
-    }
-
     .app-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .app-left { display: flex; align-items: center; gap: 10px; }
     .app-icon { width: 46px; height: 46px; object-fit: contain; padding: 7px; border-radius: 14px;
@@ -386,7 +339,7 @@
       font-size: 0.88rem;
       background: rgba(4, 11, 24, 0.72);
     }
-  
+
     /* CM Team home entrance animation */
     body.cm-home-animated header, body.cm-home-animated .hero,
     body.cm-home-animated > .ad-box, body.cm-home-animated .section,
@@ -411,60 +364,58 @@
       body.cm-home-animated .section,body.cm-home-animated footer,body.cm-home-animated .apps-grid > * { animation:none; }
     }
 
-  
-/* Screenshot-matched CM Team visual refinement */
-body { background:#020817; }
-.wallpaper-bg { opacity:.96; }
-.wallpaper-overlay {
-  background:
-    radial-gradient(ellipse at 50% 22%, rgba(0,119,255,.20), transparent 48%),
-    linear-gradient(180deg, rgba(2,8,23,.28), rgba(2,8,23,.78));
-}
-header { background:rgba(2,9,24,.76); border-bottom-color:rgba(56,189,248,.22); }
-.nav-wrap { max-width:1240px; }
-.hero {
-  max-width:1100px; margin:0 auto; padding:62px 24px 36px;
-  min-height:300px; display:flex; flex-direction:column; justify-content:center;
-  background:radial-gradient(ellipse at 50% 45%,rgba(0,125,255,.18),transparent 62%);
-}
-.cm-art { text-shadow:0 0 35px rgba(0,145,255,.42); }
-.section { max-width:1160px; }
-.section-head { margin-bottom:18px; }
-.apps-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
-.app-card {
-  min-height:205px; padding:20px;
-  background:linear-gradient(145deg,rgba(8,29,61,.86),rgba(3,13,31,.88));
-  border:1px solid rgba(56,189,248,.25); border-radius:20px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 35px rgba(0,0,0,.18);
-}
-.app-card h3 { font-size:1.22rem; margin-top:13px; }
-.app-card p { line-height:1.7; }
-.app-icon {
-  width:58px; height:58px; padding:8px; border-radius:17px;
-  background:rgba(3,12,28,.88); border:1px solid rgba(56,189,248,.28);
-  box-shadow:0 0 22px rgba(34,211,238,.16);
-}
-.app-footer { color:#22d3ee; font-weight:800; }
-.ad-box {
-  background:linear-gradient(145deg,rgba(8,26,54,.82),rgba(3,12,29,.82));
-  border-color:rgba(56,189,248,.22); border-radius:17px;
-}
-footer { background:rgba(2,8,22,.72); }
-@media(max-width:650px) {
-  .hero { min-height:260px; padding:48px 20px 28px; }
-  .apps-grid { grid-template-columns:1fr; gap:14px; }
-  .app-card { min-height:185px; padding:18px; }
-}
+    /* Screenshot-matched CM Team visual refinement */
+    body { background:#020817; }
+    .wallpaper-bg { opacity:.96; }
+    .wallpaper-overlay {
+      background:
+        radial-gradient(ellipse at 50% 22%, rgba(0,119,255,.20), transparent 48%),
+        linear-gradient(180deg, rgba(2,8,23,.28), rgba(2,8,23,.78));
+    }
+    header { background:rgba(2,9,24,.76); border-bottom-color:rgba(56,189,248,.22); }
+    .nav-wrap { max-width:1240px; }
+    .hero {
+      max-width:1100px; margin:0 auto; padding:62px 24px 36px;
+      min-height:300px; display:flex; flex-direction:column; justify-content:center;
+      background:radial-gradient(ellipse at 50% 45%,rgba(0,125,255,.18),transparent 62%);
+    }
+    .cm-art { text-shadow:0 0 35px rgba(0,145,255,.42); }
+    .section { max-width:1160px; }
+    .section-head { margin-bottom:18px; }
+    .apps-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .app-card {
+      min-height:205px; padding:20px;
+      background:linear-gradient(145deg,rgba(8,29,61,.86),rgba(3,13,31,.88));
+      border:1px solid rgba(56,189,248,.25); border-radius:20px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 35px rgba(0,0,0,.18);
+    }
+    .app-card h3 { font-size:1.22rem; margin-top:13px; }
+    .app-card p { line-height:1.7; }
+    .app-icon {
+      width:58px; height:58px; padding:8px; border-radius:17px;
+      background:rgba(3,12,28,.88); border:1px solid rgba(56,189,248,.28);
+      box-shadow:0 0 22px rgba(34,211,238,.16);
+    }
+    .app-footer { color:#22d3ee; font-weight:800; }
+    .ad-box {
+      background:linear-gradient(145deg,rgba(8,26,54,.82),rgba(3,12,29,.82));
+      border-color:rgba(56,189,248,.22); border-radius:17px;
+    }
+    footer { background:rgba(2,8,22,.72); }
+    @media(max-width:650px) {
+      .hero { min-height:260px; padding:48px 20px 28px; }
+      .apps-grid { grid-template-columns:1fr; gap:14px; }
+      .app-card { min-height:185px; padding:18px; }
+    }
 
+    /* CM Team unified neon glass theme */
+    :root { color-scheme: dark; }
+    body { background-color:#020817; }
+    .app-card, .section, .hero, .page-card { backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+    .app-card { border:1px solid rgba(56,189,248,.28); background:linear-gradient(145deg,rgba(5,25,54,.94),rgba(2,12,29,.96)); box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.05); }
+    .app-card:hover { transform:translateY(-3px); border-color:rgba(34,211,238,.65); box-shadow:0 14px 34px rgba(0,110,255,.16); }
+    .chip-btn, .back-btn { border-radius:999px; }
 
-/* CM Team unified neon glass theme */
-:root { color-scheme: dark; }
-body { background-color:#020817; }
-.app-card, .section, .hero, .page-card { backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
-.app-card { border:1px solid rgba(56,189,248,.28); background:linear-gradient(145deg,rgba(5,25,54,.94),rgba(2,12,29,.96)); box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.05); }
-.app-card:hover { transform:translateY(-3px); border-color:rgba(34,211,238,.65); box-shadow:0 14px 34px rgba(0,110,255,.16); }
-.chip-btn, .back-btn { border-radius:999px; }
-  
     /* CM Team language selector */
     .cm-language-picker{position:relative;flex:0 0 auto;margin-left:auto;margin-right:10px;z-index:80}
     .cm-language-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 12px;border:1px solid rgba(56,189,248,.35);border-radius:999px;background:rgba(8,29,58,.88);color:#eaf7ff;font:700 .9rem Inter,sans-serif;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.18)}
@@ -477,6 +428,87 @@ body { background-color:#020817; }
     @media(max-width:520px){.nav-wrap{gap:7px;padding-left:13px;padding-right:13px}.cm-language-picker{margin-left:auto;margin-right:0}.cm-language-trigger{min-height:39px;padding:7px 9px;font-size:.78rem;gap:5px}.chip-btn{padding-left:13px!important;padding-right:13px!important}}
     html[dir="rtl"]{direction:rtl} html[dir="rtl"] body{text-align:inherit} html[dir="rtl"] .cm-language-picker{margin-left:0;margin-right:auto} html[dir="rtl"] .cm-language-menu{right:auto;left:0} html[dir="rtl"] .cm-language-menu button{text-align:right} html[dir="rtl"] .nav-wrap{direction:rtl}
 
+    /* ===== Available Apps Hover & Android Touch Highlight Animation ===== */
+    .apps-grid .app-card {
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease !important;
+      will-change: transform, box-shadow;
+    }
+
+    .apps-grid .app-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(34, 211, 238, 0.14) 50%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .apps-grid .app-card:hover,
+    .apps-grid .app-card:active,
+    .apps-grid .app-card:focus-visible {
+      transform: translateY(-7px) scale(1.025) !important;
+      border-color: rgba(34, 211, 238, 0.92) !important;
+      box-shadow:
+        0 18px 42px rgba(2, 132, 199, 0.36),
+        0 0 26px rgba(34, 211, 238, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+      outline: none;
+    }
+
+    .apps-grid .app-card:active {
+      transform: translateY(-4px) scale(1.015) !important;
+    }
+
+    .apps-grid .app-card:hover::before,
+    .apps-grid .app-card:active::before,
+    .apps-grid .app-card:focus-visible::before {
+      animation: cmCardShine 0.75s ease forwards;
+    }
+
+    @keyframes cmCardShine {
+      0% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    .apps-grid .app-card .app-icon {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s ease,
+                  border-color 0.28s ease;
+    }
+
+    .apps-grid .app-card:hover .app-icon,
+    .apps-grid .app-card:active .app-icon,
+    .apps-grid .app-card:focus-visible .app-icon {
+      transform: scale(1.12) rotate(-3deg);
+      border-color: rgba(34, 211, 238, 0.75);
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.45);
+    }
+
+    .apps-grid .app-card .app-footer span:last-child {
+      display: inline-block;
+      transition: transform 0.25s ease;
+    }
+
+    .apps-grid .app-card:hover .app-footer span:last-child,
+    .apps-grid .app-card:active .app-footer span:last-child,
+    .apps-grid .app-card:focus-visible .app-footer span:last-child {
+      transform: translateX(6px);
+    }
   </style>
 </head>
 <body class="cm-home-animated">
