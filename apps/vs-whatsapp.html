@@ -29,100 +29,47 @@
     .ring-progress { fill:none; stroke:url(#ringGrad); stroke-width:10; stroke-linecap:round; stroke-dasharray:440; stroke-dashoffset:0; transition:stroke-dashoffset 0.95s linear; }
     .ring-number { position:absolute; font-size:3.1rem; font-weight:900; }
   
-    /* CM Team liquid-glass page intro */
-    body.cm-page-loading .wrap { opacity: 0; transform: translateY(14px); }
-    .cm-liquid-loader {
-      position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 22px; padding: 24px; text-align: center;
-      color: #eff8ff;
-      background: radial-gradient(circle at 50% 38%, rgba(34,211,238,.16), transparent 38%), rgba(3,10,24,.72);
-      -webkit-backdrop-filter: blur(22px) saturate(165%); backdrop-filter: blur(22px) saturate(165%);
-      opacity: 1; visibility: visible; transition: opacity .55s ease, visibility .55s ease;
+    body { background: #030b19; }
+    .cm-page-wallpaper {
+      position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background: url("../assets/cm-team-wallpaper.svg") center / cover no-repeat;
+      opacity: .78;
     }
-    .cm-liquid-loader.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
-    .cm-glass-panel {
-      width: min(310px,86vw); padding: 30px 24px 25px; border-radius: 28px;
-      border: 1px solid rgba(186,230,253,.28);
-      background: linear-gradient(145deg,rgba(255,255,255,.16),rgba(9,25,52,.34) 48%,rgba(34,211,238,.08));
-      box-shadow: 0 18px 70px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.22), 0 0 36px rgba(34,211,238,.12);
-      -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%);
-      position: relative; overflow: hidden;
+    body::after {
+      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background: linear-gradient(180deg, rgba(3,10,24,.48), rgba(3,10,24,.78));
     }
-    .cm-glass-panel::before {
-      content:""; position:absolute; top:-55%; left:-70%; width:65%; height:210%; transform:rotate(28deg);
-      background:linear-gradient(90deg,transparent,rgba(255,255,255,.19),transparent);
-      animation:cmGlassShine 2.2s ease-in-out infinite; pointer-events:none;
+    .page-card { position: relative; overflow: hidden; }
+    .app-feature-image {
+      min-height: 154px; margin: -4px -4px 22px; padding: 24px;
+      border-radius: 19px; display: flex; align-items: center; gap: 20px;
+      border: 1px solid rgba(125,211,252,.3);
+      background:
+        radial-gradient(circle at 18% 50%, rgba(34,211,238,.25), transparent 34%),
+        linear-gradient(120deg, rgba(10,40,82,.96), rgba(4,13,31,.96));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 12px 32px rgba(0,0,0,.2);
+      position: relative; isolation: isolate;
     }
-    .cm-loader-orb {
-      width:76px; height:76px; margin:0 auto 18px; border-radius:50%;
-      border:2px solid rgba(34,211,238,.34);
-      background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.5),rgba(34,211,238,.18) 30%,rgba(29,78,216,.2) 72%);
-      box-shadow:0 0 24px rgba(34,211,238,.34),inset 0 0 20px rgba(255,255,255,.12);
-      position:relative; animation:cmOrbFloat 1.8s ease-in-out infinite;
+    .app-feature-image::after {
+      content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5;
+      background: repeating-linear-gradient(135deg, transparent 0 24px, rgba(56,189,248,.07) 25px 26px);
     }
-    .cm-loader-orb::after {
-      content:""; position:absolute; inset:-8px; border:2px solid transparent; border-top-color:#22d3ee;
-      border-right-color:rgba(56,189,248,.55); border-radius:50%; animation:cmOrbSpin 1.15s linear infinite;
+    .app-feature-image img {
+      width: 88px; height: 88px; padding: 15px; flex: 0 0 88px;
+      border-radius: 24px; object-fit: contain;
+      background: rgba(255,255,255,.96); box-shadow: 0 0 28px rgba(34,211,238,.22);
     }
-    .cm-loader-title {
-      font-size:1.12rem; font-weight:900; letter-spacing:.6px;
-      background:linear-gradient(90deg,#fff,#22d3ee,#93c5fd); -webkit-background-clip:text;
-      background-clip:text; color:transparent;
-    }
-    .cm-loader-subtitle { margin-top:7px; color:#b9d9ef; font-size:.84rem; }
-    .cm-loader-track { height:5px; width:100%; margin-top:22px; border-radius:99px; background:rgba(186,230,253,.17); overflow:hidden; }
-    .cm-loader-track span {
-      display:block; width:0; height:100%; border-radius:inherit;
-      background:linear-gradient(90deg,#1d4ed8,#0284c7,#22d3ee);
-      box-shadow:0 0 14px rgba(34,211,238,.7); animation:cmLoadProgress 5s linear forwards;
-    }
-body.cm-page-ready .wrap { opacity:1; transform:none; animation:cmContentReveal .7s cubic-bezier(.2,.75,.25,1) both; }
-    @keyframes cmGlassShine { 0%,100%{left:-75%;opacity:0} 35%{opacity:1} 70%{left:125%;opacity:0} }
-    @keyframes cmOrbFloat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-5px) scale(1.035)} }
-    @keyframes cmOrbSpin { to{transform:rotate(360deg)} }
-    @keyframes cmLoadProgress { to{width:100%} }
-    @keyframes cmContentReveal { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
-    @media(prefers-reduced-motion:reduce) {
-      .cm-glass-panel::before,.cm-loader-orb,.cm-loader-orb::after,.cm-loader-track span { animation:none; }
-      .cm-loader-track span { width:100%; }
-      body.cm-page-ready .wrap { animation:none; }
-    }
-
-  
-    .cm-loader-mark {
-      position:absolute; inset:0; display:grid; place-items:center;
-      font-size:1.55rem; line-height:1; font-weight:900; letter-spacing:-1px;
-      color:#e8fbff; text-shadow:0 0 8px rgba(34,211,238,.95),0 0 22px rgba(34,211,238,.72);
-      animation:cmMarkPulse 1.6s ease-in-out infinite;
-    }
-    .cm-loader-mark::after {
-      content:""; position:absolute; width:48px; height:48px;
-      border:1px solid rgba(186,230,253,.42); border-radius:13px; transform:rotate(45deg);
-      box-shadow:inset 0 0 12px rgba(34,211,238,.12),0 0 12px rgba(34,211,238,.18);
-      animation:cmMarkFrame 3.2s ease-in-out infinite;
-    }
-    @keyframes cmMarkPulse {
-      0%,100% { transform:scale(.92); opacity:.82; }
-      50% { transform:scale(1.08); opacity:1; }
-    }
-    @keyframes cmMarkFrame {
-      0%,100% { transform:rotate(45deg) scale(.92); border-color:rgba(186,230,253,.28); }
-      50% { transform:rotate(135deg) scale(1.08); border-color:rgba(34,211,238,.82); }
+    .app-feature-title { font-size: clamp(1.35rem, 5vw, 2rem); font-weight: 900; line-height: 1.15; }
+    .app-feature-sub { color: #b9d9ef; margin-top: 7px; font-size: .92rem; }
+    @media (max-width:480px) {
+      .app-feature-image { min-height: 128px; padding: 17px; gap: 14px; }
+      .app-feature-image img { width: 68px; height: 68px; flex-basis: 68px; padding: 12px; border-radius: 19px; }
     }
 
   </style>
 </head>
-<body class="cm-page-loading">
-
-  <div class="cm-liquid-loader" id="cmPageLoader" role="status" aria-live="polite">
-    <div class="cm-glass-panel">
-      <div class="cm-loader-orb" aria-hidden="true"><span class="cm-loader-mark">CM</span></div>
-      <div class="cm-loader-title">CM TEAM</div>
-      <p class="cm-loader-subtitle">Preparing your experience...</p>
-      <div class="cm-loader-track" aria-hidden="true"><span></span></div>
-</div>
-  </div>
-
+<body>
+  <div class="cm-page-wallpaper" aria-hidden="true"></div>
   <script data-cfasync="false" src="https://accountut.com/1/014fd288428eda77c96031aaf5cddfe3"></script>
   <script data-cfasync="false" src="https://bellnewyork.org/14/e9f1b004910b165972b400b61d12f3d6"></script>
 
@@ -138,7 +85,12 @@ body.cm-page-ready .wrap { opacity:1; transform:none; animation:cmContentReveal 
     </div>
 
     <article class="page-card">
-      <h1 style="font-size:2rem; font-weight:900;">VSWhatsApp</h1>
+            <div class="app-feature-image" role="img" aria-label="WhatsApp themed VSWhatsApp banner">
+        <img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="WhatsApp icon" loading="eager">
+        <div><div class="app-feature-title">VSWhatsApp</div>
+        <div class="app-feature-sub">CM Team • WhatsApp Mod</div></div>
+      </div>
+<h1 style="font-size:2rem; font-weight:900;">VSWhatsApp</h1>
       <p style="color:var(--muted); margin-top:6px;">Privacy controls, media tweaks, and clean theme engine.</p>
       <div class="meta">
         <span class="badge">WhatsApp Mod</span>
@@ -190,20 +142,5 @@ body.cm-page-ready .wrap { opacity:1; transform:none; animation:cmContentReveal 
     }
     function cancelCircleCountdown() { clearInterval(ringTimer); document.getElementById("ringOverlay").classList.add("hidden"); }
   </script>
-
-  <script>
-    (function () {
-      var loader = document.getElementById("cmPageLoader");
-window.setTimeout(function () {
-        if (loader) loader.classList.add("is-leaving");
-        document.body.classList.remove("cm-page-loading");
-        document.body.classList.add("cm-page-ready");
-        window.setTimeout(function () {
-          if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
-        }, 600);
-      }, 5000);
-    })();
-  </script>
-
 </body>
 </html>
