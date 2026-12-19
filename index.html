@@ -64,7 +64,7 @@
 /* CM Team matching neon-glass welcome screen */
 body {
   position:relative; overflow:hidden;
-  background:#020817 url("assets/cm-team-wallpaper.svg") center/cover fixed no-repeat;
+  background:#020817 url("assets/cm-tech-workstation.svg") center/cover fixed no-repeat;
 }
 body::before {
   content:""; position:fixed; inset:0; pointer-events:none;
@@ -86,8 +86,9 @@ body::before {
 }
 .logo {
   position:relative; width:112px; height:112px; font-size:40px;
-  background:radial-gradient(circle at 30% 25%,#1c6b9c,#06172f 68%);
+  background:#06172f url("assets/cm-team-logo.png") center/cover no-repeat;
   border:2px solid #22d3ee; box-shadow:0 0 0 7px rgba(34,211,238,.08),0 0 38px rgba(34,211,238,.45);
+  color:transparent; font-size:0;
   animation:cmLogoPulse 2.8s ease-in-out infinite;
 }
 .badge { border-color:rgba(34,211,238,.35); }
@@ -113,7 +114,7 @@ body { background-color:#020817; }
 <body>
   <main class="welcome-card">
     <div class="badge">⚡ CrazySadu</div>
-    <div class="logo" aria-label="CM Team Logo">CM</div>
+    <div class="logo" role="img" aria-label="CM Team Logo"></div>
     <h1>Welcome CM Team</h1>
     <p>Official mod releases, changelogs, and fast downloads.</p>
     <div class="pills">
