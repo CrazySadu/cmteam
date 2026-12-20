@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#040b18" />
-  <title>Welcome — CM Team</title>
+  <title>Temporary Maintenance — CM Team</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -12,6 +12,7 @@
     :root {
       --bg:#040b18; --text:#eff8ff; --muted:#9ec5e6;
       --blue-deep:#1d4ed8; --blue:#0284c7; --cyan:#22d3ee; --sky:#38bdf8;
+      --amber:#fbbf24;
     }
     * { box-sizing:border-box; margin:0; padding:0; }
     body {
@@ -29,7 +30,7 @@
       box-shadow:0 0 50px rgba(2,132,199,.26),0 30px 70px rgba(0,0,0,.65);
     }
     .badge {
-      display:inline-flex; padding:6px 14px; margin-bottom:16px; border-radius:999px;
+      display:inline-flex; align-items:center; gap:6px; padding:6px 14px; margin-bottom:16px; border-radius:999px;
       color:var(--cyan); background:rgba(34,211,238,.12);
       border:1px solid rgba(34,211,238,.35); font-size:.78rem;
       font-weight:700; letter-spacing:.8px; text-transform:uppercase;
@@ -42,87 +43,179 @@
       box-shadow:0 0 30px rgba(34,211,238,.45);
     }
     h1 {
-      font-size:clamp(2rem,6vw,2.85rem); font-weight:900; margin-bottom:10px;
+      font-size:clamp(1.85rem,5.5vw,2.65rem); font-weight:900; margin-bottom:10px;
       background:linear-gradient(90deg,#fff,var(--cyan),var(--sky));
       -webkit-background-clip:text; background-clip:text; color:transparent;
     }
     p { color:var(--muted); font-size:.98rem; line-height:1.7; }
-    .pills { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:22px 0 8px; }
+    .status-box {
+      margin:18px 0 8px; padding:12px 14px; border-radius:14px;
+      background:rgba(251,191,36,.08); border:1px solid rgba(251,191,36,.28);
+      color:#fde68a; font-size:.86rem; font-weight:600;
+    }
+    .pills { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:18px 0 8px; }
     .pill {
       padding:10px 8px; border-radius:14px; font-size:.8rem; font-weight:600;
       color:var(--text); background:rgba(2,132,199,.14);
       border:1px solid rgba(56,189,248,.25);
     }
     .next {
-      width:100%; margin-top:22px; padding:14px 20px; border:0; border-radius:13px;
-      color:#fff; font-size:1rem; font-weight:800; cursor:pointer;
-      background:linear-gradient(90deg,var(--blue-deep),var(--blue),var(--cyan));
-      box-shadow:0 0 20px rgba(2,132,199,.35);
+      width:100%; margin-top:20px; padding:14px 20px; border:0; border-radius:13px;
+      color:#fff; font-size:1rem; font-weight:800; cursor:not-allowed;
+      background:linear-gradient(90deg,rgba(29,78,216,.45),rgba(2,132,199,.45),rgba(34,211,238,.35));
+      box-shadow:none; opacity:.75;
+    }
+    .next-sub {
+      display:block; margin-top:10px; font-size:.8rem; color:var(--muted);
     }
     @media(max-width:420px) { .welcome-card { padding:28px 18px; } .pills { gap:7px; } .pill { font-size:.72rem; } }
-  
-/* CM Team matching neon-glass welcome screen */
-body {
-  position:relative; overflow:hidden;
-  background:#020817 url("assets/cm-tech-workstation.svg") center/cover fixed no-repeat;
-}
-body::before {
-  content:""; position:fixed; inset:0; pointer-events:none;
-  background:linear-gradient(180deg,rgba(2,8,23,.48),rgba(2,8,23,.82));
-}
-.welcome-card {
-  position:relative; z-index:1; overflow:hidden;
-  max-width:600px; padding:38px 30px;
-  background:linear-gradient(145deg,rgba(8,31,63,.84),rgba(2,12,29,.9));
-  border:1px solid rgba(56,189,248,.34); border-radius:28px;
-  backdrop-filter:blur(22px) saturate(160%);
-  box-shadow:0 24px 80px rgba(0,0,0,.45),0 0 48px rgba(0,145,255,.18),inset 0 1px 0 rgba(255,255,255,.12);
-  animation:cmWelcomeIn .85s cubic-bezier(.2,.75,.25,1) both;
-}
-.welcome-card::before {
-  content:""; position:absolute; width:300px; height:300px; border:1px solid rgba(34,211,238,.22);
-  border-radius:50%; top:-190px; left:calc(50% - 150px);
-  box-shadow:0 0 0 18px rgba(34,211,238,.035),0 0 0 38px rgba(34,211,238,.025);
-}
-.logo {
-  position:relative; width:112px; height:112px; font-size:40px;
-  background:#06172f url("assets/cm-team-logo.png") center/cover no-repeat;
-  border:2px solid #22d3ee; box-shadow:0 0 0 7px rgba(34,211,238,.08),0 0 38px rgba(34,211,238,.45);
-  color:transparent; font-size:0;
-  animation:cmLogoPulse 2.8s ease-in-out infinite;
-}
-.badge { border-color:rgba(34,211,238,.35); }
-.pill { background:rgba(3,40,78,.5); border-color:rgba(56,189,248,.24); }
-.next {
-  position:relative; z-index:1; min-height:52px; border-radius:13px;
-  box-shadow:0 10px 30px rgba(2,132,199,.3),inset 0 1px 0 rgba(255,255,255,.2);
-}
-@keyframes cmWelcomeIn { from{opacity:0;transform:translateY(22px) scale(.98)} to{opacity:1;transform:none} }
-@keyframes cmLogoPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.045)} }
-@media(max-width:480px) { .welcome-card { padding:32px 20px; } }
 
+    /* CM Team matching neon-glass welcome screen */
+    body {
+      position:relative; overflow-x:hidden;
+      background:#020817 url("assets/cm-tech-workstation.svg") center/cover fixed no-repeat;
+    }
+    body::before {
+      content:""; position:fixed; inset:0; pointer-events:none;
+      background:linear-gradient(180deg,rgba(2,8,23,.48),rgba(2,8,23,.82));
+    }
+    .welcome-card {
+      position:relative; z-index:1; overflow:hidden;
+      max-width:600px; padding:38px 30px;
+      background:linear-gradient(145deg,rgba(8,31,63,.84),rgba(2,12,29,.9));
+      border:1px solid rgba(56,189,248,.34); border-radius:28px;
+      backdrop-filter:blur(22px) saturate(160%);
+      box-shadow:0 24px 80px rgba(0,0,0,.45),0 0 48px rgba(0,145,255,.18),inset 0 1px 0 rgba(255,255,255,.12);
+      animation:cmWelcomeIn .85s cubic-bezier(.2,.75,.25,1) both;
+    }
+    .welcome-card::before {
+      content:""; position:absolute; width:300px; height:300px; border:1px solid rgba(34,211,238,.22);
+      border-radius:50%; top:-190px; left:calc(50% - 150px);
+      box-shadow:0 0 0 18px rgba(34,211,238,.035),0 0 0 38px rgba(34,211,238,.025);
+    }
+    .logo {
+      position:relative; width:112px; height:112px;
+      background:#06172f url("assets/cm-team-logo.png") center/cover no-repeat;
+      border:2px solid #22d3ee; box-shadow:0 0 0 7px rgba(34,211,238,.08),0 0 38px rgba(34,211,238,.45);
+      color:transparent; font-size:0;
+      animation:cmLogoPulse 2.8s ease-in-out infinite;
+    }
+    .badge { border-color:rgba(34,211,238,.35); }
+    .pill { background:rgba(3,40,78,.5); border-color:rgba(56,189,248,.24); }
+    .next {
+      position:relative; z-index:1; min-height:52px; border-radius:13px;
+    }
+    @keyframes cmWelcomeIn { from{opacity:0;transform:translateY(22px) scale(.98)} to{opacity:1;transform:none} }
+    @keyframes cmLogoPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.045)} }
+    @media(max-width:480px) { .welcome-card { padding:32px 20px; } }
 
-/* CM Team unified neon glass theme */
-:root { color-scheme: dark; }
-body { background-color:#020817; }
-.app-card, .section, .hero, .page-card { backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
-.app-card { border:1px solid rgba(56,189,248,.28); background:linear-gradient(145deg,rgba(5,25,54,.94),rgba(2,12,29,.96)); box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.05); }
-.app-card:hover { transform:translateY(-3px); border-color:rgba(34,211,238,.65); box-shadow:0 14px 34px rgba(0,110,255,.16); }
-.chip-btn, .back-btn { border-radius:999px; }
+    /* CM Team unified neon glass theme */
+    :root { color-scheme: dark; }
+    body { background-color:#020817; }
+    .app-card, .section, .hero, .page-card { backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+    .chip-btn, .back-btn { border-radius:999px; }
+
+    /* Join Telegram Button */
+    .cm-tg-wrap {
+      position:relative; z-index:1;
+      margin-top:18px;
+      display:flex;
+      justify-content:center;
+    }
+
+    .cm-tg-btn {
+      position:relative;
+      overflow:hidden;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding:12px 24px;
+      border-radius:999px;
+      text-decoration:none;
+      color:#ffffff;
+      font-size:.94rem;
+      font-weight:800;
+      letter-spacing:.3px;
+      background:linear-gradient(135deg,#0284c7,#0ea5e9,#22d3ee);
+      border:1px solid rgba(103,232,249,.6);
+      box-shadow:0 0 22px rgba(14,165,233,.45),inset 0 1px 0 rgba(255,255,255,.25);
+      animation:cmTgPulse 2.6s ease-in-out infinite;
+      transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s ease,border-color .25s ease;
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    .cm-tg-btn::before {
+      content:"";
+      position:absolute;
+      top:0;
+      left:-120%;
+      width:60%;
+      height:100%;
+      background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,.4) 50%,transparent 100%);
+      transform:skewX(-22deg);
+      animation:cmTgShine 3.6s ease-in-out infinite;
+      pointer-events:none;
+    }
+
+    .cm-tg-btn:hover,.cm-tg-btn:focus-visible {
+      transform:translateY(-3px) scale(1.04);
+      border-color:rgba(255,255,255,.85);
+      box-shadow:0 10px 30px rgba(14,165,233,.6),0 0 28px rgba(34,211,238,.65),inset 0 1px 0 rgba(255,255,255,.4);
+      outline:none;
+    }
+
+    .cm-tg-btn:active { transform:translateY(-1px) scale(1.01); }
+
+    .cm-tg-icon {
+      width:20px;
+      height:20px;
+      flex-shrink:0;
+      filter:drop-shadow(0 0 6px rgba(255,255,255,.45));
+      transition:transform .28s cubic-bezier(.22,1,.36,1);
+    }
+
+    .cm-tg-btn:hover .cm-tg-icon,.cm-tg-btn:focus-visible .cm-tg-icon {
+      transform:translate(2px,-2px) rotate(-8deg) scale(1.1);
+    }
+
+    @keyframes cmTgPulse {
+      0%,100% { box-shadow:0 0 18px rgba(14,165,233,.42),inset 0 1px 0 rgba(255,255,255,.22); }
+      50% { box-shadow:0 0 30px rgba(34,211,238,.72),0 0 10px rgba(56,189,248,.45),inset 0 1px 0 rgba(255,255,255,.32); }
+    }
+
+    @keyframes cmTgShine {
+      0%,60% { left:-120%; }
+      100% { left:160%; }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      .cm-tg-btn,.cm-tg-btn::before { animation:none; }
+    }
   </style>
 </head>
 <body>
   <main class="welcome-card">
-    <div class="badge">⚡ CrazySadu</div>
+    <div class="badge">🛠️ Temporary Maintenance • CM Team</div>
     <div class="logo" role="img" aria-label="CM Team Logo"></div>
-    <h1>Welcome CM Team</h1>
-    <p>Official mod releases, changelogs, and fast downloads.</p>
+    <h1>Under Maintenance</h1>
+    <p>This site is temporarily undergoing scheduled maintenance to improve stability, speed, and reliability. Thank you for your patience.</p>
+    <div class="status-box">Status: Upgrades in progress — access to the hub is paused.</div>
     <div class="pills">
-      <div class="pill">Mod Apps</div>
-      <div class="pill">100% Safe</div>
-      <div class="pill">Direct Links</div>
+      <div class="pill">System Upgrade</div>
+      <div class="pill">Stability Fixes</div>
+      <div class="pill">Back Soon</div>
     </div>
-    <button class="next" type="button" onclick="window.location.href='home.html'">Next →</button>
+    <button class="next" type="button" disabled aria-disabled="true">Access Paused</button>
+    <span class="next-sub">Navigation has been disabled while maintenance work is underway.</span>
+    <div class="cm-tg-wrap">
+      <a class="cm-tg-btn" href="https://t.me/cmteam_official" target="_blank" rel="noopener noreferrer" aria-label="Join Telegram">
+        <svg class="cm-tg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+        </svg>
+        <span>Join Telegram</span>
+      </a>
+    </div>
   </main>
 </body>
 </html>
